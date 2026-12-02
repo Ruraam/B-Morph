@@ -1,4 +1,4 @@
-# Icon-Pack Specification (Phase 1 Design)
+# Icon-Pack Specification (Phase 3 Design)
 
 > **Status: design only.** Phase 0 does not discover, parse, install, or load
 > icon packs. This document defines the intended contract so implementation can

@@ -6,9 +6,11 @@ These rules apply to every model and human working on B-Morph. Read
 ## Product constraints
 
 - B-Morph is an independent Android launcher by Ruraam Technologies.
-- Phase 0 is foundation only. Do not implement Phase 1 launcher behavior, request the
-  HOME role, add a HOME intent filter, discover apps, or load icon packs without explicit
-  authorization.
+- Phase 1 is launcher core and native Android integration only. Do not implement
+  Phase 2+ work (workspace, icon packs, widgets, search, themes, B-Icon Studio)
+  without explicit authorization.
+- B-Icon Engine is Phase 3. Commercialization is Phase 10, after launcher
+  stabilization. Do not move either earlier.
 - Application ID is `com.ruraam.bmorph`; `minSdk` is 31; license is GPL-3.0-only.
 - Commercial direction: a free trial followed by a **one-time permanent unlock**.
   No subscription, ads, telemetry, or mandatory Ruraam account. Do not implement
@@ -23,23 +25,23 @@ These rules apply to every model and human working on B-Morph. Read
 
 ## Architecture conventions
 
-- Keep the Phase 0 module graph minimal; add a module only when it contains real code.
+- Keep the module graph minimal; add a module only when it contains real code.
 - Use package-by-feature under `com.ruraam.bmorph`.
 - Keep pure Kotlin logic free of Android imports where practical so it is unit-testable.
 - Use Compose for UI. Introduce native views only with a documented justification.
 - Prefer Android platform APIs (`LauncherApps`, `AppWidgetHost`, `RoleManager`) over
-  privileged or hidden APIs when Phase 1 begins.
+  privileged or hidden APIs.
 - Do not copy source from Launcher3, Lawnchair, Kvaesitso, Fossify, or Lawnicons.
   Reimplement concepts only after checking [`docs/LICENSE-MATRIX.md`](docs/LICENSE-MATRIX.md).
 - Keep entitlement and payment logic out of the launcher core, storage, and
   rendering engines. Use a provider-independent entitlement contract; isolate
   any Google Play Billing adapter behind it. Do not add Billing dependencies
-  until Phase 3 is explicitly authorized.
+  until Phase 10 is explicitly authorized.
 
 ## Security and privacy
 
 - Request the minimum permission set; every permission needs a documented purpose.
-- No network permission in Phase 0. Do not add one without a threat-model update.
+- No network permission in Phase 1. Do not add one without a threat-model update.
 - No secrets, signing keys, keystores, tokens, or `local.properties` in Git.
 - Purchase tokens, receipts, and entitlement records are sensitive. Never log
   them or send them to telemetry. Do not add intrusive DRM, device
@@ -54,7 +56,8 @@ These rules apply to every model and human working on B-Morph. Read
 - Every behavior change needs a real test at the appropriate level.
 - Keep the build reproducible: pinned versions, Gradle wrapper checksum, dependency
   verification metadata.
-- Release builds stay unsigned in Phase 0; never commit signing material.
+- Release builds stay unsigned until release engineering is authorized; never
+  commit signing material.
 - Fix root causes; do not add lint/test baselines to hide failures.
 - Do not weaken quality gates to make a build pass.
 
