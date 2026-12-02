@@ -1,4 +1,8 @@
-# B-Morph
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/Ruraam/B-Morph/03f3f869a124e4de227533f936aa4977a07193d1/assets/b-morph-banniere-animee.svg" alt="debup" width="560">
+
+</div>
 
 B-Morph is an independent Android launcher project by **Ruraam Technologies**.
 It is licensed under **GPL-3.0-only**.
