@@ -38,7 +38,7 @@ test or lint baselines to hide failures. Run the relevant commands and record
 the exact outcome in [`docs/TEST-MATRIX.md`](docs/TEST-MATRIX.md):
 
 ```bash
-cd /home/romain/Projets/B-Morphe
+cd /path/to/B-Morph
 
 ./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebug
 ./gradlew detekt ktlintCheck

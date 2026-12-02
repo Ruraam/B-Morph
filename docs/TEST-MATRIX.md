@@ -1,8 +1,8 @@
 # Test Matrix
 
-All results below are from the local workspace at
-`/home/romain/Projets/B-Morphe` on 2026-12-02 unless stated otherwise. A result
-is only listed as passing when the command actually completed successfully.
+All results below are from a local checkout on 2026-12-02 unless stated
+otherwise. A result is only listed as passing when the command actually
+completed successfully.
 
 ## Environment
 
@@ -94,7 +94,7 @@ No lint baseline was added. Warnings are documented, not suppressed.
 ## Reproduction
 
 ```bash
-cd /home/romain/Projets/B-Morphe
+cd /path/to/B-Morph
 ./gradlew --version
 ./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebug
 ./gradlew detekt ktlintCheck

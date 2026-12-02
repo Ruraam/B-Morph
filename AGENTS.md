@@ -10,6 +10,13 @@ These rules apply to every model and human working on B-Morph. Read
   HOME role, add a HOME intent filter, discover apps, or load icon packs without explicit
   authorization.
 - Application ID is `com.ruraam.bmorph`; `minSdk` is 31; license is GPL-3.0-only.
+- Commercial direction: a free trial followed by a **one-time permanent unlock**.
+  No subscription, ads, telemetry, or mandatory Ruraam account. Do not implement
+  Billing, entitlement checks, trial gating, or purchase UI without explicit
+  authorization. See [`docs/MONETIZATION.md`](docs/MONETIZATION.md).
+- GPLv3 rights are non-negotiable. A purchase must not restrict the rights to
+  run, study, modify, or redistribute the source. Keep the source-build path
+  functional and do not add intrusive DRM or a mandatory proprietary server.
 - Never add trackers, ads, accounts, mandatory Play Services, network access, root,
   Shizuku, hidden APIs, excessive permissions, WebView-based core UI, proprietary
   dependencies, or downloadable/executable code.
@@ -24,12 +31,19 @@ These rules apply to every model and human working on B-Morph. Read
   privileged or hidden APIs when Phase 1 begins.
 - Do not copy source from Launcher3, Lawnchair, Kvaesitso, Fossify, or Lawnicons.
   Reimplement concepts only after checking [`docs/LICENSE-MATRIX.md`](docs/LICENSE-MATRIX.md).
+- Keep entitlement and payment logic out of the launcher core, storage, and
+  rendering engines. Use a provider-independent entitlement contract; isolate
+  any Google Play Billing adapter behind it. Do not add Billing dependencies
+  until Phase 3 is explicitly authorized.
 
 ## Security and privacy
 
 - Request the minimum permission set; every permission needs a documented purpose.
 - No network permission in Phase 0. Do not add one without a threat-model update.
 - No secrets, signing keys, keystores, tokens, or `local.properties` in Git.
+- Purchase tokens, receipts, and entitlement records are sensitive. Never log
+  them or send them to telemetry. Do not add intrusive DRM, device
+  fingerprinting, a remote kill switch, or a mandatory proprietary server.
 - No dynamic code loading, reflection into hidden APIs, or executable downloads.
 - Treat icon packs and other third-party resources as untrusted input.
 - Report vulnerabilities according to [`SECURITY.md`](SECURITY.md).
@@ -56,7 +70,7 @@ These rules apply to every model and human working on B-Morph. Read
 ## Validation commands
 
 ```bash
-cd /home/romain/Projets/B-Morphe
+cd /path/to/B-Morph
 
 ./gradlew --version
 ./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebug

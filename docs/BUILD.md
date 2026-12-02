@@ -46,7 +46,7 @@ sdk.dir=/absolute/path/to/Android/Sdk
 ## Commands
 
 ```bash
-cd /home/romain/Projets/B-Morphe
+cd /path/to/B-Morph
 
 ./gradlew --version
 ./gradlew assembleDebug

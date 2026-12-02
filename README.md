@@ -51,7 +51,7 @@ sdk.dir=/home/you/Android/Sdk
 ## Build and test
 
 ```bash
-cd /home/romain/Projets/B-Morphe
+cd /path/to/B-Morph
 
 ./gradlew --version
 ./gradlew assembleDebug
@@ -63,10 +63,11 @@ cd /home/romain/Projets/B-Morphe
 ./gradlew qualityCheck
 ```
 
-Instrumented tests require a booted device or emulator:
+Instrumented tests require a booted device or emulator. `verifyConnectedTests`
+runs them and fails if the device install failed without executing any test:
 
 ```bash
-./gradlew connectedDebugAndroidTest
+./gradlew verifyConnectedTests
 ```
 
 The release APK is intentionally **unsigned** in Phase 0. Never commit signing
@@ -93,6 +94,8 @@ keys or keystores.
   mitigations.
 - [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) — measured facts and future
   budgets.
+- [`docs/MONETIZATION.md`](docs/MONETIZATION.md) — future trial/one-time-purchase
+  orientation, not implemented.
 - [`AGENTS.md`](AGENTS.md) — permanent rules for contributors and coding
   agents.
 

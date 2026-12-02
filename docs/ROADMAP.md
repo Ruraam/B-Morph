@@ -59,6 +59,36 @@ Candidate work, not committed:
 - Baseline profiles and startup optimization.
 - Foldable and large-screen layouts.
 
+## Phase 3 — Commercial distribution (not authorized, not scheduled)
+
+Goal: a one-time purchase with a free trial, without compromising the GPLv3
+rights or the launcher's offline behavior. See
+[`MONETIZATION.md`](MONETIZATION.md).
+
+Tentative scope, in order:
+
+1. **Entitlement contract.** Provider-independent state model and local
+   entitlement store, isolated from launcher core, storage, and rendering.
+2. **Trial lifecycle.** Start, expiry, restart behavior, clock handling, and
+   data preservation.
+3. **Minimal expired mode.** App launch and launcher switching remain possible;
+   the user is never trapped or forced through a purchase screen.
+4. **Google Play Billing adapter.** One-time product, acknowledgement, pending
+   purchases, restore, refund/revocation, and offline cache. Added only after
+   explicit authorization and a GPL/license review.
+5. **Purchase UX.** Clear price, trial terms, restore path, and no dark
+   patterns. Trial duration and price remain undecided until product approval.
+6. **Verification and release.** Store sandbox tests, restore tests, offline
+   tests, source-build checks, SBOM/license review, and a privacy review.
+
+**Exit criteria:** a user can evaluate the product, buy once, restore, and keep
+using the launcher offline; expiry never destroys data or blocks app launch or
+launcher switching; the GPL source-build path remains intact; and no
+subscription, ads, telemetry, mandatory account, or intrusive DRM exists.
+
+Do not add a Billing dependency, payment SDK, entitlement code, or commercial
+UI before Phase 3 is explicitly authorized.
+
 ## Non-goals
 
 - Trackers, ads, accounts, or mandatory Play Services.

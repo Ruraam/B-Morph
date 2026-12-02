@@ -9,19 +9,24 @@ Do not duplicate those documents here.
 ## Current phase and batch
 
 - **Phase 0 — Foundation only. Phase 1 is not authorized.**
-- Batch: project skeleton, verified toolchain, minimal app, tests, quality
-  gates, CI, upstream audit, and documentation.
+- Batch: Phase 0 closure (repository publication, remote CI, API 31 validation)
+  plus documentation of the future commercial orientation.
 - No launcher role, HOME intent filter, app discovery, icon-pack loading, widget
   hosting, or launcher functionality is implemented or claimed.
+- No Billing dependency, entitlement code, trial gating, or purchase UI exists.
 
 ## Non-negotiable objectives and constraints
 
 - Independent Android launcher by Ruraam Technologies.
 - Application ID `com.ruraam.bmorph`; `minSdk = 31`; Kotlin; Compose with native
   views only when justified; GPL-3.0-only.
-- No trackers, ads, accounts, mandatory Play Services/network/root/Shizuku,
-  hidden APIs, excessive permissions, WebView-based core UI, proprietary
-  dependencies, or downloadable/executable code.
+- No trackers, ads, accounts, subscriptions, mandatory Play Services/network/
+  root/Shizuku, hidden APIs, excessive permissions, WebView-based core UI,
+  proprietary dependencies, or downloadable/executable code.
+- Commercial direction: free trial, then a one-time permanent unlock. GPLv3
+  rights must remain intact; source builds must stay possible; no intrusive DRM
+  and no mandatory proprietary server. See
+  [`MONETIZATION.md`](MONETIZATION.md).
 - No invented tests or results. Unfinished work is labeled unfinished.
 - No push, force-push, history rewrite, or destructive Git operation without
   explicit authorization.
@@ -44,11 +49,32 @@ Do not duplicate those documents here.
   failures.
 - Dependency verification, SBOM generation, and license allowlisting are part
   of the gate.
+- Future commercial code must live in a provider-independent entitlement module
+  outside the launcher core and rendering engines. Google Play Billing, when
+  authorized, is only an adapter behind that contract.
 
 See [`adr/0001-toolchain.md`](adr/0001-toolchain.md),
 [`adr/0002-module-structure.md`](adr/0002-module-structure.md),
 [`adr/0003-quality-gates.md`](adr/0003-quality-gates.md), and
 [`adr/0004-phase0-ui.md`](adr/0004-phase0-ui.md).
+
+## Commercial orientation (documented, not implemented)
+
+- Free trial with all features, followed by a single permanent unlock. No
+  subscription. Trial duration and price are undecided.
+- No ads, telemetry, or mandatory Ruraam account. Google Play Billing is the
+  planned payment path for Google Play distribution.
+- The entitlement layer must be provider-independent and isolated from the
+  launcher core, storage, and graphics engines.
+- Purchases must restore, work offline after validation, and preserve the
+  workspace and settings. Trial expiry must leave a minimal launcher that can
+  still launch apps and switch launchers.
+- GPL-3.0-only stays non-negotiable: a purchase must not restrict GPLv3 rights,
+  and building from source must remain possible.
+- No intrusive DRM, no device fingerprinting, no remote kill switch, and no
+  mandatory proprietary server.
+- No Billing dependency or commercial code is present in Phase 0. Read
+  [`MONETIZATION.md`](MONETIZATION.md) before proposing commercial work.
 
 ## Exact toolchain and dependency versions
 
@@ -97,7 +123,8 @@ AGP 9.5.3 documents Gradle 9.6.0 as the minimum/default, JDK 17, Build Tools
 - Added the CI workflow and validated its YAML syntax.
 - Wrote README, CONTRIBUTING, SECURITY, architecture, roadmap, upstream audit,
   license matrix, icon-pack spec, compatibility, threat model, performance, test
-  matrix, build guide, and four ADRs.
+  matrix, build guide, four ADRs, and the monetization orientation.
+- Removed personal absolute paths from tracked documentation.
 
 ## In progress
 
@@ -127,12 +154,13 @@ AGP 9.5.3 documents Gradle 9.6.0 as the minimum/default, JDK 17, Build Tools
   `docs/UPSTREAM-AUDIT.md`, `docs/LICENSE-MATRIX.md`,
   `docs/ICON-PACK-SPEC.md`, `docs/COMPATIBILITY.md`, `docs/THREAT-MODEL.md`,
   `docs/PERFORMANCE.md`, `docs/TEST-MATRIX.md`, `docs/BUILD.md`,
-  `docs/adr/0001-toolchain.md`, `docs/adr/0002-module-structure.md`,
+  `docs/MONETIZATION.md`, `docs/adr/0001-toolchain.md`,
+  `docs/adr/0002-module-structure.md`,
   `docs/adr/0003-quality-gates.md`, `docs/adr/0004-phase0-ui.md`.
 
 ## Real build and test results
 
-All commands were run from `/home/romain/Projets/B-Morphe` on 2026-12-02.
+All commands were run from a local checkout on 2026-12-02.
 Exact evidence is in [`TEST-MATRIX.md`](TEST-MATRIX.md).
 
 | Command | Result |
@@ -152,7 +180,7 @@ No result is reported as passing until the command completed successfully.
 ## Reproduction commands
 
 ```bash
-cd /home/romain/Projets/B-Morphe
+cd /path/to/B-Morph
 
 ./gradlew --version
 ./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebug
