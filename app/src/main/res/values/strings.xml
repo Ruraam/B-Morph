@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">B-Morph</string>
+    <string name="phase0_subtitle">A GPL-3.0-only Android launcher in preparation.</string>
+    <string name="phase0_phase_badge">PHASE 0</string>
+    <string name="phase0_title">Foundation, not a launcher yet</string>
+    <string name="phase0_status_launcher">Launcher role: not requested</string>
+    <string name="phase0_status_network">Network permission: none</string>
+    <string name="phase0_status_license">License: GPL-3.0-only</string>
+    <string name="phase0_diagnostic_heading">Search normalization diagnostic</string>
+    <string name="phase0_diagnostic_body">This is a development diagnostic, not a launcher feature. It verifies accent folding, case folding, and whitespace handling.</string>
+    <string name="phase0_sample_label">Sample app label</string>
+    <string name="phase0_normalized_label">Normalized</string>
+    <string name="phase0_match_label">Matches “cafe”</string>
+    <string name="phase0_match_yes">Yes</string>
+    <string name="phase0_match_no">No</string>
+    <string name="phase0_footer">%1$s · %2$s · minSdk %3$d · targetSdk %4$d</string>
+</resources>

@@ -1,0 +1,232 @@
+# B-Morph — Development Handoff
+
+This is the short operational memory for any model or developer resuming work.
+It is updated after every significant work batch. Detailed design lives in
+[`ARCHITECTURE.md`](ARCHITECTURE.md), [`ROADMAP.md`](ROADMAP.md),
+[`UPSTREAM-AUDIT.md`](UPSTREAM-AUDIT.md), and the ADRs under [`adr/`](adr/).
+Do not duplicate those documents here.
+
+## Current phase and batch
+
+- **Phase 0 — Foundation only. Phase 1 is not authorized.**
+- Batch: project skeleton, verified toolchain, minimal app, tests, quality
+  gates, CI, upstream audit, and documentation.
+- No launcher role, HOME intent filter, app discovery, icon-pack loading, widget
+  hosting, or launcher functionality is implemented or claimed.
+
+## Non-negotiable objectives and constraints
+
+- Independent Android launcher by Ruraam Technologies.
+- Application ID `com.ruraam.bmorph`; `minSdk = 31`; Kotlin; Compose with native
+  views only when justified; GPL-3.0-only.
+- No trackers, ads, accounts, mandatory Play Services/network/root/Shizuku,
+  hidden APIs, excessive permissions, WebView-based core UI, proprietary
+  dependencies, or downloadable/executable code.
+- No invented tests or results. Unfinished work is labeled unfinished.
+- No push, force-push, history rewrite, or destructive Git operation without
+  explicit authorization.
+- Do not copy upstream code or assets. Concepts may be reimplemented only after
+  license review.
+- Work sequentially. Do not start Phase 1 without explicit authorization.
+
+## Validated architecture decisions
+
+- Single Android application module `:app` in Phase 0; add modules only when
+  they contain real code.
+- Package-by-feature under `com.ruraam.bmorph`; pure Kotlin stays in `core`
+  without Android imports.
+- Compose UI; native views only with a documented justification.
+- AGP built-in Kotlin. Do **not** apply `org.jetbrains.kotlin.android`. The
+  Compose compiler plugin declares Kotlin 2.5.0 and aligns KGP.
+- Release builds are unsigned and shrinking is enabled. No signing secrets are
+  committed.
+- CI runs the same Gradle gate as local development and must fail on real
+  failures.
+- Dependency verification, SBOM generation, and license allowlisting are part
+  of the gate.
+
+See [`adr/0001-toolchain.md`](adr/0001-toolchain.md),
+[`adr/0002-module-structure.md`](adr/0002-module-structure.md),
+[`adr/0003-quality-gates.md`](adr/0003-quality-gates.md), and
+[`adr/0004-phase0-ui.md`](adr/0004-phase0-ui.md).
+
+## Exact toolchain and dependency versions
+
+| Component | Version |
+|---|---|
+| JDK | 17.0.21.1 (Debian OpenJDK) |
+| Gradle | 9.6.0 (SHA-256 `bbaeb2fef8710818cf0e261201dab964c572f92b942812df0c3620d62a529a01`) |
+| Android Gradle Plugin | 9.5.3 |
+| Kotlin / KGP | 2.5.0 |
+| compileSdk / targetSdk | 37.1 / 37 |
+| minSdk | 31 |
+| Build Tools | 36.0.0 |
+| Compose BOM | 2026.12.00 (Compose UI/runtime 1.13.1, Material3 1.5.0) |
+| activity-compose | 1.13.0 |
+| core-ktx | 1.19.1 |
+| JUnit | 4.13.2 |
+| AndroidX Test JUnit | 1.3.0 |
+| Espresso | 3.7.0 |
+| AndroidX Test Runner | 1.7.0 |
+| Detekt CLI | 1.23.8 |
+| ktlint CLI | 1.8.0 |
+| CycloneDX Gradle plugin | 3.6.1 |
+
+AGP 9.5.3 documents Gradle 9.6.0 as the minimum/default, JDK 17, Build Tools
+36.0.0, and API 37. Compose 1.13.1 requires compileSdk 37.1, hence
+`compileSdkMinor = 1`.
+
+## Completed work
+
+- Audited upstream repositories at exact commits:
+  - AOSP Launcher3 `2663cf0a414bd603d6a833cb691cea76eb1897b7`
+  - Lawnchair `e3aed0498f2d389bccf079962890a097086039c9`
+  - Kvaesitso `8462c8cae857207442d1976715795f54d599e94d`
+  - Fossify Launcher `b1655590064ec1f425e51274ab300c5392e8b15b`
+  - Lawnicons `0fc2ec66bb734cc352f3ef2f7fd36b20c1ee9cb7`
+- Confirmed root licenses: Launcher3 Apache-2.0, Lawnchair Apache-2.0,
+  Kvaesitso GPL-3.0, Fossify GPL-3.0, Lawnicons Apache-2.0.
+- Created the minimal `:app` module, Compose Phase 0 screen, theme, pure-Kotlin
+  identity/search helpers, JVM tests, and instrumented UI test.
+- Built debug and unsigned release APKs.
+- Ran unit tests, lint, Detekt, ktlint, SBOM generation, and license checks.
+- Ran the instrumented UI tests on an API 37 emulator: 2 tests, 0 failures.
+- Added `verifyConnectedTests`, which fails when a connected run executes zero
+  tests, and confirmed it passes.
+- Generated and verified Gradle dependency verification metadata.
+- Added the CI workflow and validated its YAML syntax.
+- Wrote README, CONTRIBUTING, SECURITY, architecture, roadmap, upstream audit,
+  license matrix, icon-pack spec, compatibility, threat model, performance, test
+  matrix, build guide, and four ADRs.
+
+## In progress
+
+- Final Git commit and final report.
+- Remote CI execution is not possible without a remote/push authorization.
+
+## Remaining work
+
+- Commit the verified Phase 0 state locally.
+- Record the final commit SHA in the final report and in the next handoff update.
+- Publish/run remote CI only after explicit authorization.
+
+## Files created or modified
+
+- Root: `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE`, `AGENTS.md`,
+  `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`,
+  `gradle/libs.versions.toml`, `gradlew`, `gradlew.bat`,
+  `gradle/wrapper/*`, `gradle/verification-metadata.xml`, `.gitignore`,
+  `.gitattributes`, `.editorconfig`.
+- App: `app/build.gradle.kts`, `app/proguard-rules.pro`,
+  `app/src/main/AndroidManifest.xml`,
+  `app/src/main/java/com/ruraam/bmorph/**`,
+  `app/src/main/res/**`, `app/src/test/**`, `app/src/androidTest/**`.
+- Quality/CI: `config/detekt/detekt.yml`,
+  `scripts/check-sbom-licenses.py`,
+  `scripts/check-connected-test-results.py`, `.github/workflows/ci.yml`.
+- Docs: `docs/HANDOFF.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`,
+  `docs/UPSTREAM-AUDIT.md`, `docs/LICENSE-MATRIX.md`,
+  `docs/ICON-PACK-SPEC.md`, `docs/COMPATIBILITY.md`, `docs/THREAT-MODEL.md`,
+  `docs/PERFORMANCE.md`, `docs/TEST-MATRIX.md`, `docs/BUILD.md`,
+  `docs/adr/0001-toolchain.md`, `docs/adr/0002-module-structure.md`,
+  `docs/adr/0003-quality-gates.md`, `docs/adr/0004-phase0-ui.md`.
+
+## Real build and test results
+
+All commands were run from `/home/romain/Projets/B-Morphe` on 2026-12-02.
+Exact evidence is in [`TEST-MATRIX.md`](TEST-MATRIX.md).
+
+| Command | Result |
+|---|---|
+| `./gradlew --version` | Gradle 9.6.0, JVM 17.0.21.1 |
+| `./gradlew assembleDebug` | Pass; debug APK 32 MB |
+| `./gradlew testDebugUnitTest assembleRelease` | Pass; 8 tests, 0 failures; release APK 2.0 MB unsigned |
+| `./gradlew lintDebug` | Pass; 0 errors, 2 documented warnings |
+| `./gradlew detekt ktlintCheck` | Pass |
+| `./gradlew verifySbomLicenses` | Pass; 102/102 components allowlisted |
+| `./gradlew clean qualityCheck assembleDebugAndroidTest` | Pass |
+| `./gradlew qualityCheck` (final) | Pass; Detekt/ktlint reran after input declarations were added |
+| `./gradlew verifyConnectedTests` | Pass; 2 instrumented tests, 0 failures, 0 errors, 0 skipped on API 37 emulator |
+
+No result is reported as passing until the command completed successfully.
+
+## Reproduction commands
+
+```bash
+cd /home/romain/Projets/B-Morphe
+
+./gradlew --version
+./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebug
+./gradlew detekt ktlintCheck
+./gradlew verifySbomLicenses
+./gradlew qualityCheck
+./gradlew verifyConnectedTests   # requires a booted device/emulator
+```
+
+Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
+
+## Git state
+
+- Branch: `main`.
+- Repository initialized locally; **no commit has been created yet** at the time
+  of this handoff update.
+- No remote configured; nothing pushed.
+- `local.properties` is intentionally untracked.
+
+## Problems encountered and fixes
+
+- Compose 1.13.1 rejected compileSdk 37.0: installed `platforms;android-37.1`
+  and set `compileSdkMinor = 1`.
+- CycloneDX extension API differed in AGP 9 Kotlin DSL: used the
+  `cyclonedxDirectBom` task and typed `CyclonedxDirectTask` configuration.
+- ktlint CLI variant ambiguity: requested the `shadowed` variant explicitly.
+- Detekt YAML contained CLI-only properties: removed them and passed the CLI
+  flag.
+- Configuration cache rejected script captures in `doFirst`: removed the
+  directory-creation lambda and declared outputs.
+- `mipmap-anydpi` (without `-v26`) broke resource merging: reverted to
+  `mipmap-anydpi-v26`; lint warning documented.
+- Backup/obsolete SDK lint warnings: added data-extraction rules and removed a
+  redundant SDK check.
+
+## Blockers, risks, and technical debt
+
+- Instrumented tests need a working emulator/device. The API 37 emulator was
+  slow to boot and one install attempt hit a transient offline state; the
+  `verifyConnectedTests` guard prevents a zero-test run from being reported as a
+  pass.
+- Remote GitHub Actions cannot be validated without a remote and a push.
+- Kotlin 2.5.0 + Compose 1.13.1 is proven by a real build, but the combination is
+  newer than the upstream projects audited; keep the fallback in
+  `adr/0001-toolchain.md` in mind if a future upgrade breaks.
+- The release APK is unsigned; signing is a future release-engineering decision.
+- The `mipmap-anydpi-v26` and Gradle-version lint warnings are intentional and
+  documented.
+- No physical-device, API 31–36, tablet, foldable, or OEM testing yet.
+- No performance or startup claims yet.
+
+## Next precise action
+
+1. Create the local commit for the verified Phase 0 state:
+
+   ```bash
+   cd /home/romain/Projets/B-Morphe
+   git add .
+   git diff --cached --check
+   git commit -m "chore: establish verified Phase 0 foundation"
+   ```
+
+2. Record the commit SHA in the final report and update this handoff if a new
+   work batch begins.
+3. Do not push or start Phase 1 without explicit authorization.
+
+## Remaining validation criteria
+
+- Debug and unsigned release APKs build from a clean checkout.
+- Unit tests pass; instrumented tests pass on an emulator or are explicitly
+  reported as unexecuted. (They pass: 2 tests, 0 failures.)
+- Lint, Detekt, ktlint, SBOM generation, and license allowlist checks pass.
+- Dependency verification metadata verifies a second build.
+- CI workflow is syntactically valid and runs the same gates.
+- All required Phase 0 docs are present, accurate, and free of unverified claims.
+- Git commit exists; no push or history rewrite occurred.
