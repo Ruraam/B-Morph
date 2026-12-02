@@ -101,14 +101,13 @@ AGP 9.5.3 documents Gradle 9.6.0 as the minimum/default, JDK 17, Build Tools
 
 ## In progress
 
-- Final Git commit and final report.
+- None. The Phase 0 batch is complete and committed.
 - Remote CI execution is not possible without a remote/push authorization.
 
 ## Remaining work
 
-- Commit the verified Phase 0 state locally.
-- Record the final commit SHA in the final report and in the next handoff update.
 - Publish/run remote CI only after explicit authorization.
+- Start Phase 1 only after explicit authorization.
 
 ## Files created or modified
 
@@ -168,8 +167,8 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
 ## Git state
 
 - Branch: `main`.
-- Repository initialized locally; **no commit has been created yet** at the time
-  of this handoff update.
+- Phase 0 commit: `1e4addf` (`chore: establish verified Phase 0 foundation`).
+  A follow-up docs commit records this SHA; see `git log`.
 - No remote configured; nothing pushed.
 - `local.properties` is intentionally untracked.
 
@@ -207,18 +206,12 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
 
 ## Next precise action
 
-1. Create the local commit for the verified Phase 0 state:
-
-   ```bash
-   cd /home/romain/Projets/B-Morphe
-   git add .
-   git diff --cached --check
-   git commit -m "chore: establish verified Phase 0 foundation"
-   ```
-
-2. Record the commit SHA in the final report and update this handoff if a new
-   work batch begins.
-3. Do not push or start Phase 1 without explicit authorization.
+1. Do not push or start Phase 1 without explicit authorization.
+2. If Phase 1 is authorized, begin with the Phase 1 gate in
+   [`ROADMAP.md`](ROADMAP.md) and update the threat model before adding the HOME
+   role, app discovery, icon packs, or widgets.
+3. If a new work batch starts, update this handoff first so the next model has
+   current state.
 
 ## Remaining validation criteria
 
