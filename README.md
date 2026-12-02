@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/Ruraam/B-Morph/03f3f869a124e4de227533f936aa4977a07193d1/assets/b-morph-banniere-animee.svg" alt="debup" width="560">
+<img src="assets/b-morph-banniere-animee.svg" alt="debup" width="560">
 
 </div>
 
