@@ -17,10 +17,11 @@ to be a launcher.
 - [x] Run unit tests, lint, Detekt, ktlint, SBOM generation, and license checks.
 - [x] Generate and verify Gradle dependency verification metadata.
 - [x] Add a CI workflow that runs the same gates.
-- [ ] Record a final instrumented-test result on a booted emulator (pending
-  environment).
-- [ ] Publish the repository and run CI remotely (requires authorization and a
-  remote).
+- [x] Record final instrumented-test results on booted API 31 and API 37
+  emulators (2 tests, 0 failures on each).
+- [x] Publish the repository and run CI remotely: GitHub Actions run
+  [46990714991](https://github.com/Ruraam/B-Morph/actions/runs/46990714991)
+  passed on commit `806d47f`.
 
 **Exit criteria:** all Phase 0 validation criteria in
 [`HANDOFF.md`](HANDOFF.md) are satisfied or explicitly reported as

@@ -9,8 +9,9 @@ Do not duplicate those documents here.
 ## Current phase and batch
 
 - **Phase 0 — Foundation only. Phase 1 is not authorized.**
-- Batch: Phase 0 closure (repository publication, remote CI, API 31 validation)
-  plus documentation of the future commercial orientation.
+- Batch: Phase 0 closure — repository published, remote CI passed, API 31 and
+  API 37 instrumented tests passed, and the future commercial orientation was
+  documented.
 - No launcher role, HOME intent filter, app discovery, icon-pack loading, widget
   hosting, or launcher functionality is implemented or claimed.
 - No Billing dependency, entitlement code, trial gating, or purchase UI exists.
@@ -125,16 +126,24 @@ AGP 9.5.3 documents Gradle 9.6.0 as the minimum/default, JDK 17, Build Tools
   license matrix, icon-pack spec, compatibility, threat model, performance, test
   matrix, build guide, four ADRs, and the monetization orientation.
 - Removed personal absolute paths from tracked documentation.
+- Published `https://github.com/Ruraam/B-Morph` as a public GPL-3.0 repository
+  and pushed `main` without rewriting history.
+- Ran GitHub Actions successfully: run
+  [46990714991](https://github.com/Ruraam/B-Morph/actions/runs/46990714991)
+  passed on commit `806d47f2e2f9817531cbfea6e9fd93d453a1fc6a`.
+- Ran the instrumented UI suite on Android 12/API 31: 2 tests, 0 failures.
+- Completed dependency verification metadata with a fresh Gradle cache so a
+  clean CI checkout verifies all BOM/POM metadata.
 
 ## In progress
 
-- None. The Phase 0 batch is complete and committed.
-- Remote CI execution is not possible without a remote/push authorization.
+- None. Phase 0 is closed. The final documentation commit is the one containing
+  this handoff; its CI run is reported in the closure report.
 
 ## Remaining work
 
-- Publish/run remote CI only after explicit authorization.
 - Start Phase 1 only after explicit authorization.
+- Phase 3 commercial work only after explicit authorization and legal review.
 
 ## Files created or modified
 
@@ -173,7 +182,10 @@ Exact evidence is in [`TEST-MATRIX.md`](TEST-MATRIX.md).
 | `./gradlew verifySbomLicenses` | Pass; 102/102 components allowlisted |
 | `./gradlew clean qualityCheck assembleDebugAndroidTest` | Pass |
 | `./gradlew qualityCheck` (final) | Pass; Detekt/ktlint reran after input declarations were added |
-| `./gradlew verifyConnectedTests` | Pass; 2 instrumented tests, 0 failures, 0 errors, 0 skipped on API 37 emulator |
+| `./gradlew verifyConnectedTests` (API 37) | Pass; 2 instrumented tests, 0 failures, 0 errors, 0 skipped |
+| `./gradlew verifyConnectedTests` (API 31) | Pass; 2 instrumented tests, 0 failures, 0 errors, 0 skipped |
+| Fresh-cache metadata regeneration + `qualityCheck` | Pass; 516 components / 954 artifacts recorded |
+| GitHub Actions `CI` run 46990714991 | Success; `qualityCheck` passed on `806d47f` |
 
 No result is reported as passing until the command completed successfully.
 
@@ -195,9 +207,11 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
 ## Git state
 
 - Branch: `main`.
-- Phase 0 commit: `1e4addf` (`chore: establish verified Phase 0 foundation`).
-  A follow-up docs commit records this SHA; see `git log`.
-- No remote configured; nothing pushed.
+- Remote: `origin` = `https://github.com/Ruraam/B-Morph.git`.
+- Phase 0 content commit: `1e4addf` (`chore: establish verified Phase 0 foundation`).
+- CI-verified commit: `806d47f2e2f9817531cbfea6e9fd93d453a1fc6a`.
+- Final documentation commit: see `git log -1`.
+- No force-push and no history rewrite occurred.
 - `local.properties` is intentionally untracked.
 
 ## Problems encountered and fixes
@@ -212,29 +226,38 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
 - Configuration cache rejected script captures in `doFirst`: removed the
   directory-creation lambda and declared outputs.
 - `mipmap-anydpi` (without `-v26`) broke resource merging: reverted to
-  `mipmap-anydpi-v26`; lint warning documented.
+  `mipmap-anydpi-v26`; `mipmap-anydpi-v31` still triggered the same lint
+  warning, so the warning is documented rather than suppressed.
 - Backup/obsolete SDK lint warnings: added data-extraction rules and removed a
   redundant SDK check.
+- CI `setup-android` tried to install the removed `tools` SDK package: set
+  `packages: platform-tools` and kept explicit platform/build-tools installs.
+- CI dependency verification missed 16 BOM/POM metadata files: regenerated the
+  metadata with a fresh `GRADLE_USER_HOME`; no dependency version changed.
 
 ## Blockers, risks, and technical debt
 
 - Instrumented tests need a working emulator/device. The API 37 emulator was
   slow to boot and one install attempt hit a transient offline state; the
   `verifyConnectedTests` guard prevents a zero-test run from being reported as a
-  pass.
-- Remote GitHub Actions cannot be validated without a remote and a push.
+  pass. API 31 and API 37 both pass.
+- GitHub Actions emits non-fatal Node.js 20 deprecation notices for the pinned
+  action versions. The run still succeeds; upgrading actions is a separate,
+  deliberate change.
 - Kotlin 2.5.0 + Compose 1.13.1 is proven by a real build, but the combination is
   newer than the upstream projects audited; keep the fallback in
   `adr/0001-toolchain.md` in mind if a future upgrade breaks.
 - The release APK is unsigned; signing is a future release-engineering decision.
 - The `mipmap-anydpi-v26` and Gradle-version lint warnings are intentional and
   documented.
-- No physical-device, API 31–36, tablet, foldable, or OEM testing yet.
+- No physical-device, API 32–36, tablet, foldable, or OEM testing yet.
 - No performance or startup claims yet.
+- The commercial model is documented only; no Billing dependency or entitlement
+  code exists.
 
 ## Next precise action
 
-1. Do not push or start Phase 1 without explicit authorization.
+1. Do not start Phase 1 or Phase 3 without explicit authorization.
 2. If Phase 1 is authorized, begin with the Phase 1 gate in
    [`ROADMAP.md`](ROADMAP.md) and update the threat model before adding the HOME
    role, app discovery, icon packs, or widgets.
@@ -243,11 +266,13 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
 
 ## Remaining validation criteria
 
-- Debug and unsigned release APKs build from a clean checkout.
-- Unit tests pass; instrumented tests pass on an emulator or are explicitly
-  reported as unexecuted. (They pass: 2 tests, 0 failures.)
+- Debug and unsigned release APKs build from a clean checkout. (CI did this.)
+- Unit tests pass; instrumented tests pass on API 31 and API 37 (2 tests, 0
+  failures on each).
 - Lint, Detekt, ktlint, SBOM generation, and license allowlist checks pass.
-- Dependency verification metadata verifies a second build.
-- CI workflow is syntactically valid and runs the same gates.
+- Dependency verification metadata verifies a fresh-cache build and the hosted
+  CI build.
+- CI workflow is syntactically valid and runs the same `qualityCheck` gate.
+  (Run 46990714991 passed.)
 - All required Phase 0 docs are present, accurate, and free of unverified claims.
-- Git commit exists; no push or history rewrite occurred.
+- Git commits exist and are pushed; no force-push or history rewrite occurred.

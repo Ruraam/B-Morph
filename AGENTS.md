@@ -75,8 +75,8 @@ cd /path/to/B-Morph
 ./gradlew --version
 ./gradlew assembleDebug assembleRelease testDebugUnitTest lintDebug
 ./gradlew detekt ktlintCheck
-./gradlew cyclonedxBom verifySbomLicenses
-./gradlew connectedDebugAndroidTest   # requires a booted device/emulator
+./gradlew verifySbomLicenses
+./gradlew verifyConnectedTests   # requires a booted device/emulator
 ```
 
 The complete gate is `./gradlew qualityCheck`. A change is not complete until the

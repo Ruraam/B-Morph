@@ -17,17 +17,17 @@ The following was actually used for the Phase 0 builds and tests recorded in
 | minSdk | 31 |
 | Build Tools | 36.0.0 |
 | Compose BOM | 2026.12.00 |
-| Emulator | Android Emulator 37.3.10.0, API 37.0 Google APIs Play Store x86_64 |
+| Emulators | Android Emulator 37.3.10.0; API 37.0 Google APIs Play Store x86_64; API 31.0 Google APIs x86_64 |
 
 ## Device/API support
 
 - **Minimum:** API 31 (Android 12). The app uses dynamic color unconditionally
   because the minimum API already supports it.
 - **Target:** API 37.
-- **Targeted:** API 37.0 emulator (see [`TEST-MATRIX.md`](TEST-MATRIX.md) for the
-  exact instrumented-test result; it is not reported as tested until the test
-  run completes).
-- **Not yet tested:** physical devices, API 31–36, tablets, foldables, desktop
+- **Tested:** API 31.0 (Android 12) and API 37.0 emulators. Each ran the
+  instrumented UI suite: 2 tests, 0 failures, 0 errors, 0 skipped. See
+  [`TEST-MATRIX.md`](TEST-MATRIX.md) for the exact XML evidence.
+- **Not yet tested:** physical devices, API 32–36, tablets, foldables, desktop
   windowing, OEM skins, work profiles, and multi-display setups.
 
 Do not claim support for an untested API level or form factor.
@@ -61,11 +61,11 @@ B-Morph uses its own verified combination above.
 
 - The release APK is unsigned and is not installable as a production release
   without a signing decision.
-- Instrumented tests require a device/emulator; CI currently compiles them but
-  does not run them on a hosted device.
-- The `mipmap-anydpi-v26` layout produces an `ObsoleteSdkInt` lint warning. The
-  folder is kept because renaming it to `mipmap-anydpi` caused resource-merger
-  failures in the verified environment.
+- Instrumented tests require a device/emulator; hosted CI runs the quality gate
+  but not connected tests. Local API 31 and API 37 emulator runs passed.
+- The `mipmap-anydpi-v26` layout produces an `ObsoleteSdkInt` lint warning.
+  Renaming it to `mipmap-anydpi` caused an AAPT2 resource-not-found failure;
+  `mipmap-anydpi-v31` still produced the warning. The `-v26` folder is kept.
 - Lint reports that Gradle 9.9.3 is newer than 9.6.0. B-Morph intentionally
   pins 9.6.0, the AGP 9.5 default/minimum, and verifies that version.
 - No performance, battery, or startup claims are made yet.
