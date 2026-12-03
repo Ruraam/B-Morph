@@ -15,8 +15,9 @@ Do not duplicate those documents here.
   minimal home/drawer Compose UI, async catalog loading, incremental package
   refresh with generation-based race handling, icon cache invalidation, and
   launch error handling.
-- Not yet validated: full `qualityCheck`, Phase 1 instrumented tests on API 31
-  and API 37, and remote CI for this branch. No PR opened yet.
+- Local validation: `qualityCheck` pass; instrumented tests 5/0/0/0 on API 31
+  and 5/0/0/0 on API 37 (sequential, one emulator at a time). Remote CI and PR
+  pending.
 - No Billing dependency, entitlement code, trial gating, or purchase UI exists.
 
 ## Non-negotiable objectives and constraints
@@ -162,16 +163,14 @@ AGP 9.5.3 documents Gradle 9.6.0 as the minimum/default, JDK 17, Build Tools
 
 ## In progress
 
-- Validation and closure: run `qualityCheck`, instrumented tests on API 31 and
-  API 37 sequentially, fix real failures, push branch, verify remote CI, and
-  open PR (no merge).
+- Closure: commit test/doc updates, push `feature/phase1-launcher-core`,
+  verify remote CI, open PR without merge, then record final URLs in handoff.
 
 ## Remaining work
 
-- Complete Phase 1 lots 1–5 per `docs/ROADMAP.md`.
-- Add/execute instrumented tests on API 31 and API 37; run `qualityCheck`.
-- Update docs/hand-off with real results and open PR/CI evidence.
-- Do not start Phase 2+ or Phase 10 without explicit authorization.
+- Push branch, verify remote CI, open PR without merge, record evidence.
+- Address any real CI/device feedback for Phase 1.
+- Phase 2+ and Phase 10 remain unauthorized.
 
 ## Files created or modified
 
@@ -212,9 +211,11 @@ Phase 1 batch evidence (2026-12-03, local):
 |---|---|
 | `./gradlew --no-daemon testDebugUnitTest detekt ktlintCheck` (after `4a44724`) | Pass; 16 unit tests, 0 failures |
 | `./gradlew --no-daemon testDebugUnitTest detekt ktlintCheck` (after `cc32f52`) | Pass; BUILD SUCCESSFUL |
-| `./gradlew --no-daemon testDebugUnitTest detekt ktlintCheck :app:assembleDebug :app:assembleDebugAndroidTest` (after `ee8908d`) | Pass; BUILD SUCCESSFUL; androidTest compiled |
+| `./gradlew --no-daemon qualityCheck` (Phase 1, 2026-12-03) | Pass; 0 errors, 2 known lint warnings |
+| `ANDROID_SERIAL=emulator-5554 ./gradlew --no-daemon verifyConnectedTests` (API 31) | Pass; 5 tests, 0 failures, 0 errors, 0 skipped |
+| `ANDROID_SERIAL=emulator-5554 ./gradlew --no-daemon verifyConnectedTests` (API 37) | Pass; 5 tests, 0 failures, 0 errors, 0 skipped (first attempt had transient adb install failure; rerun passed) |
 
-No Phase 1 instrumented test, `qualityCheck`, or remote CI result is claimed yet.
+Remote CI/PR not yet recorded.
 
 ## Reproduction commands
 
@@ -236,9 +237,9 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
 - Branch: `feature/phase1-launcher-core`.
 - Remote: `origin` = `https://github.com/Ruraam/B-Morph.git`.
 - Phase 0 reference: `4a3c089` (`docs: close Phase 0 with CI and Android 12 results`).
-- Phase 1 commits: `83f6ae8` (phase alignment), `4a44724` (core catalog),
-  `cc32f52` (LauncherApps data layer), `ee8908d` (HOME/UI integration).
-- Working tree: clean before this handoff update.
+- Phase 1 commits: `83f6ae8`, `4a44724`, `cc32f52`, `ee8908d`, `db655ba`,
+  `9ae0142`, plus this closure batch.
+- Working tree: has closure updates to commit.
 - No push, force-push, or history rewrite performed for Phase 1.
 - `local.properties` is intentionally untracked.
 
@@ -265,14 +266,15 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
 
 ## Blockers, risks, and technical debt
 
-- Phase 1 is incomplete: no HOME intent filter/role request UI, no launcher UI,
-  no catalog wiring, no Phase 1 instrumented tests, and no remote CI for this
-  branch yet.
+- Phase 1 core is implemented but not closed until remote CI is green and PR is
+  opened. Phase 2+ remains unauthorized.
 - `AndroidLauncherAppsSource` uses public `LauncherApps`/profile broadcasts;
   real device/profile behavior (work profile, private space, suspended apps)
-  still needs instrumented validation.
+  still needs broader validation.
 - Icon cache is memory-only and bounded; no disk cache and no icon-pack support
   (icon packs remain Phase 3).
+- Instrumented test coverage is minimal/smoke-level for role/catalog/launch; it
+  does not cover package install/remove events, work profile, or OEM variants.
 - Instrumented tests need a working emulator/device. `verifyConnectedTests`
   guards against zero-test false positives.
 - GitHub Actions emits non-fatal Node.js 20 deprecation notices for pinned
@@ -289,11 +291,10 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
 
 ## Next precise action
 
-1. Run `./gradlew --no-daemon qualityCheck` and fix any real failures.
-2. Run `verifyConnectedTests` sequentially on API 31 and API 37 (one emulator
-   at a time, headless, reuse AVDs/caches); record exact results.
-3. Push `feature/phase1-launcher-core`, verify remote CI, open PR without merge.
-4. Update `docs/TEST-MATRIX.md` and this handoff with final evidence.
+1. Commit closure updates and push `feature/phase1-launcher-core`.
+2. Verify remote GitHub Actions run for the branch/head.
+3. Open PR against `main` without merging.
+4. Record PR and CI URLs/results in `docs/HANDOFF.md` and `docs/TEST-MATRIX.md`.
 
 ## Remaining validation criteria (Phase 1)
 

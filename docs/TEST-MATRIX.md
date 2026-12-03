@@ -36,21 +36,44 @@ completed successfully.
 | 13 | `GRADLE_USER_HOME=/tmp/... ./gradlew --write-verification-metadata sha256 qualityCheck` | 0 | Fresh-cache resolution; metadata regenerated and gate passed | `gradle/verification-metadata.xml` |
 | 14 | GitHub Actions run [46990714991](https://github.com/Ruraam/B-Morph/actions/runs/46990714991) | success | Quality gate passed on commit `806d47f` | GitHub Actions |
 
+## Phase 1 batch (2026-12-03, local)
+
+| # | Command | Exit | Result | Evidence |
+|---|---|---|---|---|
+| P1-1 | `./gradlew --no-daemon testDebugUnitTest detekt ktlintCheck` (after data layer) | 0 | JVM tests + static checks pass | local log |
+| P1-2 | `./gradlew --no-daemon testDebugUnitTest detekt ktlintCheck :app:assembleDebug :app:assembleDebugAndroidTest` (after HOME/UI batch) | 0 | Unit/static checks pass, debug + androidTest APKs compile | local log |
+| P1-3 | `./gradlew --no-daemon qualityCheck` | 0 | Full quality gate pass; lint 0 errors, 2 known warnings | `app/build/reports/lint-results-debug.txt` |
+| P1-4 | `ANDROID_SERIAL=emulator-5554 ./gradlew --no-daemon verifyConnectedTests` on API 31 | 0 | 5 tests, 0 failures, 0 errors, 0 skipped | `TEST-B-Morph_API_31(AVD) - 12.xml` |
+| P1-5 | `ANDROID_SERIAL=emulator-5554 ./gradlew --no-daemon verifyConnectedTests` on API 37 | 0 | 5 tests, 0 failures, 0 errors, 0 skipped | `TEST-Medium_Phone_API_37.0(AVD) - 17.xml` |
+
 ## Instrumented tests
 
-`connectedDebugAndroidTest` ran on two emulators:
+### Phase 0 (historical)
 
-- API 37.0 (`emulator-5554`, Google APIs Play Store x86_64).
-- API 31.0 (`emulator-5554`, Google APIs x86_64, Android 12).
+API 37.0 and API 31.0 each ran 2 Phase 0 tests, 0 failures. The Phase 0 screen
+was replaced in Phase 1.
 
-Each run executed:
+### Phase 1 (2026-12-03)
 
-- `com.ruraam.bmorph.MainActivityTest.phase0ScreenIsDisplayed`
-- `com.ruraam.bmorph.MainActivityTest.normalizationDiagnosticUpdates`
+`connectedDebugAndroidTest` ran sequentially (one emulator at a time):
 
-Both suites reported 2 tests, 0 failures, 0 errors, and 0 skipped. The API 31
-XML is `TEST-B-Morph_API_31(AVD) - 12.xml`; the earlier API 37 result was
-recorded before the API 31 run replaced the connected-results directory.
+- API 31.0 (`emulator-5554`, Google APIs x86_64, Android 12) — 5 tests, 0
+  failures, 0 errors, 0 skipped.
+- API 37.0 (`emulator-5554`, Google APIs Play Store x86_64, Android 17) — 5
+  tests, 0 failures, 0 errors, 0 skipped.
+
+Executed tests:
+
+- `MainActivityTest.homeScreenShowsDefaultLauncherState`
+- `MainActivityTest.drawerOpensAndShowsCatalogState`
+- `MainActivityTest.activityRecreationPreservesHomeScreen`
+- `MainActivityTest.defaultLauncherActionIsVisibleWhenNotDefaultOrRoleUnavailable`
+- `MainActivityTest.canLaunchBMorphFromDrawer`
+
+The first API 37 attempt failed before test execution due to a transient adb
+package-manager install error (`Broken pipe`); `verifyConnectedTests` correctly
+reported 0 executed tests. The emulator was healthy on retry and the rerun
+passed. The transient failed attempt is not counted as a passing result.
 
 The wrapper task `verifyConnectedTests` checks the XML result and fails if no
 test case executed; this guards against a device-install failure being reported
@@ -60,23 +83,25 @@ stabilized and is not counted as a passing result.
 
 ## Remote CI
 
-GitHub Actions run
+Phase 0: GitHub Actions run
 [46990714991](https://github.com/Ruraam/B-Morph/actions/runs/46990714991)
 completed successfully on commit `806d47f2e2f9817531cbfea6e9fd93d453a1fc6a`.
-The `Quality gate` job ran the checked-in workflow, installed JDK 17,
-`platforms;android-37.1`, and Build Tools 36.0.0, then executed
-`./gradlew --no-daemon qualityCheck`. It did not run instrumented tests; those
-were executed locally on API 31 and API 37.
+
+Phase 1: to be recorded after pushing `feature/phase1-launcher-core` and
+verifying the resulting GitHub Actions run.
 
 ## Unit tests
 
-`testDebugUnitTest` ran:
+Phase 1 `testDebugUnitTest` covers:
 
-- `com.ruraam.bmorph.core.AppIdentityTest` — 3 tests, 0 failures.
-- `com.ruraam.bmorph.core.SearchTextTest` — 5 tests, 0 failures.
+- `com.ruraam.bmorph.core.AppIdentityTest` — identity, phase, SDK/license.
+- `com.ruraam.bmorph.core.SearchTextTest` — normalization and matching.
+- `com.ruraam.bmorph.core.AppCatalogTest` — profile/component identity,
+  deduplication, stable ordering, incremental merge, disabled entries.
+- `com.ruraam.bmorph.apps.LauncherAppsRepositoryTest` — load, partial profile
+  failure, package/profile query, change events, launch mapping, label fallback.
 
-The tests cover identity constants, accent/case/whitespace normalization,
-locale-independent dotted-I handling, token matching, and empty-query behavior.
+All unit tests pass in the recorded Phase 1 runs.
 
 ## Lint warnings
 
@@ -115,8 +140,9 @@ No lint baseline was added. Warnings are documented, not suppressed.
 - Instrumented tests require a booted emulator/device and are not run by hosted
   CI; they were executed locally on API 31 and API 37.
 - No performance, battery, or startup measurement is claimed.
-- GitHub Actions emitted non-fatal Node.js 20 deprecation notices for the pinned
-  action versions. They did not affect the successful run.
+- GitHub Actions emits non-fatal Node.js 20 deprecation notices for the pinned
+  action versions.
+- Phase 1 validation is local until the branch CI run is verified and recorded.
 
 ## Reproduction
 

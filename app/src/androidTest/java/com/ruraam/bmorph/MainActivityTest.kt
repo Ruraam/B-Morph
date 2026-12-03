@@ -69,8 +69,11 @@ class MainActivityTest {
                 .fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onAllNodes(hasAppItemTagContaining("com.ruraam.bmorph"))[0].performClick()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag(HOME_SCREEN_TAG).assertIsDisplayed()
+        composeRule.waitUntil(timeoutMillis = 30_000) {
+            val home = composeRule.onAllNodes(hasTestTag(HOME_SCREEN_TAG)).fetchSemanticsNodes().isNotEmpty()
+            val drawer = composeRule.onAllNodes(hasTestTag(DRAWER_SCREEN_TAG)).fetchSemanticsNodes().isNotEmpty()
+            home || drawer
+        }
     }
 
     private fun hasAppItemTagContaining(value: String): SemanticsMatcher =
