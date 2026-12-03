@@ -10,13 +10,13 @@ Do not duplicate those documents here.
 
 - **Phase 1 — Launcher Core and Android Integration (authorized, in progress).**
 - Branch: `feature/phase1-launcher-core` (from Phase 0 reference `4a3c089`).
-- Batch completed: roadmap/phase numbering aligned, pure-Kotlin app catalog
-  identity/ordering/merge, and Android `LauncherApps` data-layer foundation
-  (source, repository, bounded icon cache, `HomeRoleController`).
-- Not yet implemented/validated: HOME intent filter, `RoleManager` request flow,
-  launcher UI (home/drawer), real catalog display/launch wiring, incremental UI
-  refresh, instrumented Phase 1 tests, API 31/37 connected validation, and remote
-  CI for this branch.
+- Batch completed: roadmap alignment, pure catalog/domain, `LauncherApps` data
+  layer, HOME/LAUNCHER manifest filters, `RoleManager` request/status wiring,
+  minimal home/drawer Compose UI, async catalog loading, incremental package
+  refresh with generation-based race handling, icon cache invalidation, and
+  launch error handling.
+- Not yet validated: full `qualityCheck`, Phase 1 instrumented tests on API 31
+  and API 37, and remote CI for this branch. No PR opened yet.
 - No Billing dependency, entitlement code, trial gating, or purchase UI exists.
 
 ## Non-negotiable objectives and constraints
@@ -151,14 +151,20 @@ AGP 9.5.3 documents Gradle 9.6.0 as the minimum/default, JDK 17, Build Tools
   `AndroidLauncherAppsSource` (public `LauncherApps` + profile broadcasts),
   `LauncherAppsRepository` (load/query/launch/icon mapping), bounded icon cache,
   and `HomeRoleController` (`cc32f52`).
-- JVM tests added for catalog and repository behavior; `testDebugUnitTest`,
-  `detekt`, and `ktlintCheck` pass on 2026-12-03.
+- Added HOME integration and minimal launcher UI: HOME/DEFAULT/LAUNCHER intent
+  filters, `singleTask` activity, `RoleManager` status/request flow, on-resume
+  role refresh, home-settings fallback, home/drawer Compose UI, loading/empty/
+  error states, dynamic Material 3 colors, async icon loading, package/profile
+  icon-cache invalidation, and launch error messaging (`ee8908d`).
+- JVM tests added for catalog/repository; Phase 0 diagnostic instrumented test
+  replaced by Phase 1 launcher instrumented tests (compiles; not yet run on
+  emulators in this batch).
 
 ## In progress
 
-- Phase 1 Lot 1/2 integration: manifest HOME/launcher intent filters, explicit
-  `RoleManager` request flow, repository/ViewModel wiring, and replacement of
-  the Phase 0 diagnostic with a minimal home/drawer UI.
+- Validation and closure: run `qualityCheck`, instrumented tests on API 31 and
+  API 37 sequentially, fix real failures, push branch, verify remote CI, and
+  open PR (no merge).
 
 ## Remaining work
 
@@ -181,6 +187,13 @@ AGP 9.5.3 documents Gradle 9.6.0 as the minimum/default, JDK 17, Build Tools
 - Phase 1 app data layer: `app/src/main/java/com/ruraam/bmorph/apps/*`,
   `app/src/main/java/com/ruraam/bmorph/home/HomeRoleController.kt`,
   `app/src/test/java/com/ruraam/bmorph/apps/LauncherAppsRepositoryTest.kt`.
+- Phase 1 UI/integration: `app/src/main/AndroidManifest.xml`,
+  `app/src/main/java/com/ruraam/bmorph/MainActivity.kt`,
+  `app/src/main/java/com/ruraam/bmorph/ui/LauncherViewModel.kt`,
+  `app/src/main/java/com/ruraam/bmorph/ui/LauncherScreen.kt`,
+  `app/src/main/res/values/strings.xml`,
+  `app/src/androidTest/java/com/ruraam/bmorph/MainActivityTest.kt`,
+  `docs/THREAT-MODEL.md`.
 
 ## Real build and test results
 
@@ -199,6 +212,7 @@ Phase 1 batch evidence (2026-12-03, local):
 |---|---|
 | `./gradlew --no-daemon testDebugUnitTest detekt ktlintCheck` (after `4a44724`) | Pass; 16 unit tests, 0 failures |
 | `./gradlew --no-daemon testDebugUnitTest detekt ktlintCheck` (after `cc32f52`) | Pass; BUILD SUCCESSFUL |
+| `./gradlew --no-daemon testDebugUnitTest detekt ktlintCheck :app:assembleDebug :app:assembleDebugAndroidTest` (after `ee8908d`) | Pass; BUILD SUCCESSFUL; androidTest compiled |
 
 No Phase 1 instrumented test, `qualityCheck`, or remote CI result is claimed yet.
 
@@ -223,7 +237,7 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
 - Remote: `origin` = `https://github.com/Ruraam/B-Morph.git`.
 - Phase 0 reference: `4a3c089` (`docs: close Phase 0 with CI and Android 12 results`).
 - Phase 1 commits: `83f6ae8` (phase alignment), `4a44724` (core catalog),
-  `cc32f52` (LauncherApps data layer).
+  `cc32f52` (LauncherApps data layer), `ee8908d` (HOME/UI integration).
 - Working tree: clean before this handoff update.
 - No push, force-push, or history rewrite performed for Phase 1.
 - `local.properties` is intentionally untracked.
@@ -275,14 +289,11 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
 
 ## Next precise action
 
-1. Implement Phase 1 HOME integration: add HOME/LAUNCHER manifest intent filters,
-   `RoleManager.ROLE_HOME` request flow, and a non-default-launcher fallback
-   state. Update `docs/THREAT-MODEL.md` before/with this behavior change.
-2. Add launcher UI/ViewModel wiring: asynchronous catalog load, loading/error/
-   empty states, home screen + app drawer, and launch error handling.
-3. Add instrumented tests for role/catalog/launch/navigation; run
-   `./gradlew --no-daemon qualityCheck` and `verifyConnectedTests` on API 31/37.
-4. Do not start Phase 2+ or Phase 10 without explicit authorization.
+1. Run `./gradlew --no-daemon qualityCheck` and fix any real failures.
+2. Run `verifyConnectedTests` sequentially on API 31 and API 37 (one emulator
+   at a time, headless, reuse AVDs/caches); record exact results.
+3. Push `feature/phase1-launcher-core`, verify remote CI, open PR without merge.
+4. Update `docs/TEST-MATRIX.md` and this handoff with final evidence.
 
 ## Remaining validation criteria (Phase 1)
 
