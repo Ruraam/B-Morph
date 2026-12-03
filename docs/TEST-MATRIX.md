@@ -87,8 +87,9 @@ Phase 0: GitHub Actions run
 [46990714991](https://github.com/Ruraam/B-Morph/actions/runs/46990714991)
 completed successfully on commit `806d47f2e2f9817531cbfea6e9fd93d453a1fc6a`.
 
-Phase 1: to be recorded after pushing `feature/phase1-launcher-core` and
-verifying the resulting GitHub Actions run.
+Phase 1: PR [#1](https://github.com/Ruraam/B-Morph/pull/1), GitHub Actions run
+[47011970473](https://github.com/Ruraam/B-Morph/actions/runs/47011970473)
+— **success** on head `61f24f1`.
 
 ## Unit tests
 
@@ -142,7 +143,8 @@ No lint baseline was added. Warnings are documented, not suppressed.
 - No performance, battery, or startup measurement is claimed.
 - GitHub Actions emits non-fatal Node.js 20 deprecation notices for the pinned
   action versions.
-- Phase 1 validation is local until the branch CI run is verified and recorded.
+- Phase 1 remote CI is green for PR #1 head `61f24f1`; instrumented tests remain
+  local-only in CI.
 
 ## Reproduction
 

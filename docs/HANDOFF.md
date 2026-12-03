@@ -16,8 +16,10 @@ Do not duplicate those documents here.
   refresh with generation-based race handling, icon cache invalidation, and
   launch error handling.
 - Local validation: `qualityCheck` pass; instrumented tests 5/0/0/0 on API 31
-  and 5/0/0/0 on API 37 (sequential, one emulator at a time). Remote CI and PR
-  pending.
+  and 5/0/0/0 on API 37 (sequential, one emulator at a time).
+- Remote CI: PR [#1](https://github.com/Ruraam/B-Morph/pull/1) run
+  [47011970473](https://github.com/Ruraam/B-Morph/actions/runs/47011970473)
+  — **success** on head `61f24f1`. PR open, not merged.
 - No Billing dependency, entitlement code, trial gating, or purchase UI exists.
 
 ## Non-negotiable objectives and constraints
@@ -163,14 +165,14 @@ AGP 9.5.3 documents Gradle 9.6.0 as the minimum/default, JDK 17, Build Tools
 
 ## In progress
 
-- Closure: commit test/doc updates, push `feature/phase1-launcher-core`,
-  verify remote CI, open PR without merge, then record final URLs in handoff.
+- None for this batch. Phase 1 core batch is implemented, locally validated,
+  CI-green on PR, and PR is open without merge.
 
 ## Remaining work
 
-- Push branch, verify remote CI, open PR without merge, record evidence.
-- Address any real CI/device feedback for Phase 1.
-- Phase 2+ and Phase 10 remain unauthorized.
+- Address any review/CI/device feedback on PR #1.
+- Start Phase 2 only after explicit authorization.
+- Phase 10 remains unauthorized.
 
 ## Files created or modified
 
@@ -214,8 +216,7 @@ Phase 1 batch evidence (2026-12-03, local):
 | `./gradlew --no-daemon qualityCheck` (Phase 1, 2026-12-03) | Pass; 0 errors, 2 known lint warnings |
 | `ANDROID_SERIAL=emulator-5554 ./gradlew --no-daemon verifyConnectedTests` (API 31) | Pass; 5 tests, 0 failures, 0 errors, 0 skipped |
 | `ANDROID_SERIAL=emulator-5554 ./gradlew --no-daemon verifyConnectedTests` (API 37) | Pass; 5 tests, 0 failures, 0 errors, 0 skipped (first attempt had transient adb install failure; rerun passed) |
-
-Remote CI/PR not yet recorded.
+| GitHub Actions PR run [47011970473](https://github.com/Ruraam/B-Morph/actions/runs/47011970473) | Success on `61f24f1` |
 
 ## Reproduction commands
 
@@ -238,8 +239,9 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
 - Remote: `origin` = `https://github.com/Ruraam/B-Morph.git`.
 - Phase 0 reference: `4a3c089` (`docs: close Phase 0 with CI and Android 12 results`).
 - Phase 1 commits: `83f6ae8`, `4a44724`, `cc32f52`, `ee8908d`, `db655ba`,
-  `9ae0142`, plus this closure batch.
-- Working tree: has closure updates to commit.
+  `9ae0142`, `61f24f1`, plus this final handoff update.
+- PR: [#1](https://github.com/Ruraam/B-Morph/pull/1) (open, no merge).
+- Working tree: has final handoff/docs update to commit.
 - No push, force-push, or history rewrite performed for Phase 1.
 - `local.properties` is intentionally untracked.
 
@@ -266,8 +268,10 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
 
 ## Blockers, risks, and technical debt
 
-- Phase 1 core is implemented but not closed until remote CI is green and PR is
-  opened. Phase 2+ remains unauthorized.
+- Phase 1 core batch is implemented, locally validated, CI-green on PR #1 head
+  `61f24f1`, and PR is open without merge. This final docs commit will trigger
+  PR CI again; check its result before relying on it. Phase 2+ remains
+  unauthorized.
 - `AndroidLauncherAppsSource` uses public `LauncherApps`/profile broadcasts;
   real device/profile behavior (work profile, private space, suspended apps)
   still needs broader validation.
@@ -291,10 +295,10 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
 
 ## Next precise action
 
-1. Commit closure updates and push `feature/phase1-launcher-core`.
-2. Verify remote GitHub Actions run for the branch/head.
-3. Open PR against `main` without merging.
-4. Record PR and CI URLs/results in `docs/HANDOFF.md` and `docs/TEST-MATRIX.md`.
+1. Address any PR #1 review/CI feedback if it appears.
+2. Do not merge PR #1 and do not start Phase 2 without explicit authorization.
+3. If Phase 2 is authorized, begin with the Phase 2 gate in `docs/ROADMAP.md`
+   and update docs/HANDOFF before coding.
 
 ## Remaining validation criteria (Phase 1)
 
