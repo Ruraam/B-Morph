@@ -48,10 +48,12 @@ class LauncherAppsRepository(
 
     private val listener = object : LauncherAppsSource.Listener {
         override fun onPackageChanged(packageName: String, userSerial: Long) {
+            iconCache.removePackage(packageName, userSerial)
             _changes.tryEmit(CatalogChange.PackageChanged(packageName, userSerial))
         }
 
         override fun onProfilesChanged() {
+            iconCache.clear()
             _changes.tryEmit(CatalogChange.ProfilesChanged)
         }
     }

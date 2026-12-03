@@ -27,6 +27,24 @@ class BoundedIconCache(private val maxBytes: Long = DEFAULT_MAX_BYTES) {
         trimToSize()
     }
 
+    @Synchronized
+    fun removePackage(packageName: String, userSerial: Long) {
+        val iterator = entries.entries.iterator()
+        while (iterator.hasNext()) {
+            val entry = iterator.next()
+            if (entry.key.packageName == packageName && entry.key.userSerial == userSerial) {
+                currentBytes -= entry.value.sizeInBytes()
+                iterator.remove()
+            }
+        }
+    }
+
+    @Synchronized
+    fun clear() {
+        entries.clear()
+        currentBytes = 0L
+    }
+
     private fun trimToSize() {
         val iterator = entries.entries.iterator()
         while (currentBytes > maxBytes && iterator.hasNext()) {

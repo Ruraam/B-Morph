@@ -2,10 +2,12 @@
 
 ## Scope
 
-This model covers the Phase 0 application and the planned Phase 1 launcher
-surface. Phase 0 has no network permission, no HOME role, no app discovery, no
-icon-pack loading, and no widget hosting. The model is intentionally broader
-than today's code so that Phase 1 work starts from explicit threats.
+This model covers the Phase 0 foundation and the Phase 1 launcher core now in
+implementation. Phase 1 adds the HOME role/default-launcher flow, app discovery
+through `LauncherApps`, app launching, and a minimal home/app-drawer UI. It still
+has no network permission, no icon-pack loading, no widget hosting, no billing,
+and no telemetry. The model remains broader than the current code where later
+phases are concerned.
 
 ## System context
 
@@ -13,12 +15,12 @@ than today's code so that Phase 1 work starts from explicit threats.
 User
   │
   ▼
-B-Morph app process ── PackageManager / LauncherApps / RoleManager
+B-Morph app process ── LauncherApps / RoleManager / PackageManager
   │                         │
-  │                         └── installed apps, profiles, icon packs
-  ├── AppWidgetHost ────────── widget providers (Phase 1)
-  ├── local storage ────────── settings, workspace, caches
-  └── intents ──────────────── other apps and system UI
+  │                         └── installed apps, profiles, launchable activities
+  ├── AppWidgetHost ────────── widget providers (Phase 4, not implemented)
+  ├── local storage ────────── settings, workspace, caches (future)
+  └── intents / role UI ────── Android system UI and other apps
 ```
 
 ## Assets
@@ -44,18 +46,30 @@ B-Morph app process ── PackageManager / LauncherApps / RoleManager
    tampered with.
 7. **Device backup/transfer.** App data can leave the device.
 
-## Phase 0 threats and mitigations
+## Phase 0/1 threats and mitigations
 
 | Threat | Impact | Current mitigation | Residual risk |
 |---|---|---|---|
-| Another app launches the exported activity | Low; no sensitive state | Activity only shows the Phase 0 diagnostic; no extras are trusted | Low |
+| Another app launches the exported activity | Low/medium; UI state confusion | Activity is a launcher surface; it reads no untrusted intent extras for sensitive actions and only exposes app launch via `LauncherApps` | Review any new intent handling |
 | Accidental network or permission addition | Privacy violation | Manifest has no permissions; no network dependency; review rules in `AGENTS.md` | Reviewer must catch it |
 | Backup leaks app data | Data exposure | `allowBackup=false`; data-extraction rules exclude app data | OS/OEM behavior varies |
 | Dependency substitution or tampering | Code execution in build | Pinned versions, wrapper SHA-256, dependency verification metadata, SBOM | Compromised upstream release still possible |
 | License violation | Legal/distribution risk | SBOM license allowlist; upstream audit; no copied code | Manual asset provenance still required |
 | Hidden/privileged API use | Policy and compatibility risk | No such APIs in Phase 0; review rule | Future code must be checked |
 
-## Phase 1 threats and required mitigations
+## Phase 1 launcher-core threats and mitigations
+
+| Threat | Impact | Required mitigation | Status |
+|---|---|---|---|
+| User tricked into setting unintended default launcher | Home-screen takeover | Use only `RoleManager.createRequestRoleIntent`; show explicit status; keep in-app path to Android Home settings; never force | In progress |
+| Launching wrong component/profile | Cross-profile data exposure or wrong app | Key by package/class/user serial; launch through `LauncherApps.startMainActivity` for the resolved user | Implemented in data layer |
+| App removed/suspended between render and launch | Crash or confusing behavior | Catch `ActivityNotFoundException`, `SecurityException`, `IllegalStateException`, `IllegalArgumentException`; refresh catalog | Implemented in data layer; UI wiring pending |
+| `LauncherApps` callback flood / race with full reload | Stale/inconsistent catalog | Serialize updates in ViewModel, cancel stale jobs, apply incremental merge on main-state owner | Pending |
+| Icon decode/cache exhaustion | OOM / jank | Bounded in-memory cache; fixed decode size; load off main thread | Cache implemented; load path pending |
+| Receiver/callback leak | Memory leak, extra work | Register on start/resume lifecycle as appropriate; unregister on stop/destroy; cancel coroutines | Pending |
+| Untrusted labels/icons from packages | UI spoofing/resource issues | Treat as untrusted display data; do not log sensitive content; handle null/empty labels | Partial |
+
+## Later-phase threats and required mitigations
 
 ### Malicious icon packs
 
@@ -153,7 +167,7 @@ Required mitigations:
 - A compromised operating system or malicious system apps.
 - Side-channel attacks against the device.
 - Play Services or vendor services that B-Morph does not depend on.
-- Network threats in Phase 0, because the app has no network permission.
+- Network threats in Phase 1, because the app has no network permission.
 
 ## Review triggers
 
