@@ -41,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -203,7 +204,7 @@ private fun HomePane(
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 val appCount = (state.catalog as? CatalogUiState.Ready)?.apps?.size ?: 0
                 Text(
-                    text = stringResource(R.string.home_apps_count, appCount),
+                    text = pluralStringResource(R.plurals.home_apps_count, appCount, appCount),
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Button(

@@ -110,10 +110,10 @@ class AndroidLauncherAppsSource(context: Context) : LauncherAppsSource {
             }
         }
         val filter = IntentFilter().apply {
-            addAction(Intent.ACTION_PROFILE_ADDED)
-            addAction(Intent.ACTION_PROFILE_REMOVED)
-            addAction(Intent.ACTION_PROFILE_ACCESSIBLE)
-            addAction(Intent.ACTION_PROFILE_INACCESSIBLE)
+            addAction(ACTION_PROFILE_ADDED)
+            addAction(ACTION_PROFILE_REMOVED)
+            addAction(ACTION_PROFILE_ACCESSIBLE)
+            addAction(ACTION_PROFILE_INACCESSIBLE)
         }
         ContextCompat.registerReceiver(appContext, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         registeredProfileReceiver = receiver
@@ -132,4 +132,12 @@ class AndroidLauncherAppsSource(context: Context) : LauncherAppsSource {
 
     private fun serialFor(user: UserHandle): Long =
         userManager?.getSerialNumberForUser(user) ?: user.hashCode().toLong()
+
+    private companion object {
+        // String literals avoid InlinedApi lint on minSdk 31; values match Intent constants.
+        const val ACTION_PROFILE_ADDED = "android.intent.action.PROFILE_ADDED"
+        const val ACTION_PROFILE_REMOVED = "android.intent.action.PROFILE_REMOVED"
+        const val ACTION_PROFILE_ACCESSIBLE = "android.intent.action.PROFILE_ACCESSIBLE"
+        const val ACTION_PROFILE_INACCESSIBLE = "android.intent.action.PROFILE_INACCESSIBLE"
+    }
 }

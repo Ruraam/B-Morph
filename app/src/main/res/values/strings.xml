@@ -10,7 +10,10 @@
     <string name="home_role_unavailable">Default launcher role unavailable</string>
     <string name="home_open_drawer">Open app drawer</string>
     <string name="home_close_drawer">Close app drawer</string>
-    <string name="home_apps_count">%1$d apps</string>
+    <plurals name="home_apps_count">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
 
     <string name="drawer_title">Apps</string>
     <string name="catalog_loading">Loading apps…</string>
