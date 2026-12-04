@@ -25,9 +25,14 @@ The following was actually used for the Phase 0 builds and tests recorded in
   because the minimum API already supports it.
 - **Target:** API 37.
 - **Tested:** API 31.0 (Android 12) and API 37.0 emulators. Each ran the
-  instrumented UI suite: 2 tests, 0 failures, 0 errors, 0 skipped. See
+  Phase 1 instrumented suite: 6 tests, 0 failures, 0 errors, 0 skipped. See
   [`TEST-MATRIX.md`](TEST-MATRIX.md) for the exact XML evidence.
-- **Not yet tested:** physical devices, API 32–36, tablets, foldables, desktop
+- **Physical device (owner-reported):** a Samsung Galaxy S24+ validation was
+  reported by the project owner: debug APK install, HOME role, gesture HOME,
+  drawer return, reboot persistence, Quickstep operation, and switching between
+  B-Morph and Lawnchair all passed. The development agent did not execute or
+  independently reproduce these checks; no device logs were supplied.
+- **Not yet tested by the agent:** API 32–36, tablets, foldables, desktop
   windowing, OEM skins, work profiles, and multi-display setups.
 
 Do not claim support for an untested API level or form factor.
@@ -63,6 +68,8 @@ B-Morph uses its own verified combination above.
   without a signing decision.
 - Instrumented tests require a device/emulator; hosted CI runs the quality gate
   but not connected tests. Local API 31 and API 37 emulator runs passed.
+- Phase 1 physical validation is owner-reported, not agent-executed. Phase 2
+  physical validation is pending unless separately reported.
 - The `mipmap-anydpi-v26` layout produces an `ObsoleteSdkInt` lint warning.
   Renaming it to `mipmap-anydpi` caused an AAPT2 resource-not-found failure;
   `mipmap-anydpi-v31` still produced the warning. The `-v26` folder is kept.

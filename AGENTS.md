@@ -6,9 +6,9 @@ These rules apply to every model and human working on B-Morph. Read
 ## Product constraints
 
 - B-Morph is an independent Android launcher by Ruraam Technologies.
-- Phase 1 is launcher core and native Android integration only. Do not implement
-  Phase 2+ work (workspace, icon packs, widgets, search, themes, B-Icon Studio)
-  without explicit authorization.
+- Phase 2 is the home workspace and navigation foundation only. Do not implement
+  Phase 3+ work (icon packs, widgets, search, themes, B-Icon Studio) without
+  explicit authorization.
 - B-Icon Engine is Phase 3. Commercialization is Phase 10, after launcher
   stabilization. Do not move either earlier.
 - Application ID is `com.ruraam.bmorph`; `minSdk` is 31; license is GPL-3.0-only.
@@ -29,6 +29,9 @@ These rules apply to every model and human working on B-Morph. Read
 - Use package-by-feature under `com.ruraam.bmorph`.
 - Keep pure Kotlin logic free of Android imports where practical so it is unit-testable.
 - Use Compose for UI. Introduce native views only with a documented justification.
+- Persist workspace data through the `workspace` store abstraction with atomic
+  transactions and explicit schema migrations. Do not add Room, DataStore, KSP,
+  or another storage dependency without an ADR and dependency review.
 - Prefer Android platform APIs (`LauncherApps`, `AppWidgetHost`, `RoleManager`) over
   privileged or hidden APIs.
 - Do not copy source from Launcher3, Lawnchair, Kvaesitso, Fossify, or Lawnicons.
@@ -41,7 +44,7 @@ These rules apply to every model and human working on B-Morph. Read
 ## Security and privacy
 
 - Request the minimum permission set; every permission needs a documented purpose.
-- No network permission in Phase 1. Do not add one without a threat-model update.
+- No network permission in Phase 2. Do not add one without a threat-model update.
 - No secrets, signing keys, keystores, tokens, or `local.properties` in Git.
 - Purchase tokens, receipts, and entitlement records are sensitive. Never log
   them or send them to telemetry. Do not add intrusive DRM, device

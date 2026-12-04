@@ -8,28 +8,40 @@ Do not duplicate those documents here.
 
 ## Current phase and batch
 
-- **Phase 1 — Launcher Core and Android Integration (authorized; closure
-  validations complete, PR open, not merged).**
-- Branch: `feature/phase1-launcher-core` (from Phase 0 reference `4a3c089`).
-- Batch completed: roadmap alignment, pure catalog/domain, `LauncherApps` data
-  layer, HOME/LAUNCHER manifest filters, `RoleManager` request/status wiring,
-  minimal home/drawer Compose UI, async catalog loading, incremental package
-  refresh with generation-based race handling, icon cache invalidation, launch
-  error handling, and the launcher package-visibility `<queries>` declaration.
-- Critical closure fix: without `<queries>`, API 31+ package visibility limited
+- **Phase 1 — Launcher Core and Android Integration (closed 2026-12-04).**
+- **Phase 2 — Home Workspace and Navigation Foundation (authorized, in
+  progress).**
+- Phase 1 branch: `feature/phase1-launcher-core`, merged into `main` with merge
+  commit `91b2c68` after the final CI run passed. PR
+  [#1](https://github.com/Ruraam/B-Morph/pull/1) is merged.
+- Phase 1 batch completed: roadmap alignment, pure catalog/domain,
+  `LauncherApps` data layer, HOME/LAUNCHER manifest filters, `RoleManager`
+  request/status wiring, minimal home/drawer Compose UI, async catalog loading,
+  incremental package refresh with generation-based race handling, icon cache
+  invalidation, launch error handling, and the launcher package-visibility
+  `<queries>` declaration.
+- Critical Phase 1 fix: without `<queries>`, API 31+ package visibility limited
   B-Morph's catalog to 2 system apps while Quickstep listed 19. The narrow
   LAUNCHER intent query restores the full catalog (20 apps on API 31, 22 on
   API 37) without `QUERY_ALL_PACKAGES`. A connected regression test covers it.
-- Local validation: `qualityCheck` pass; instrumented tests 6/0/0/0 on API 31
-  and 6/0/0/0 on API 37 (sequential, one emulator at a time).
-- Manual closure validations passed on both APIs: HOME role grant/refuse/revoke,
-  HOME return, fixture launch, fixture install/uninstall catalog refresh,
-  activity recreation, and no B-Morph crash.
-- Remote CI: PR [#1](https://github.com/Ruraam/B-Morph/pull/1) run
-  [47385587127](https://github.com/Ruraam/B-Morph/actions/runs/47385587127)
-  — **success** on head `182df3f`. PR open, not merged.
-- Debug APK for physical validation: `/tmp/opencode/B-Morph-phase1-debug.apk`
-  (SHA-256 `92b651e9811862260997cfaf91c5b37e62ceb486fde0a8145f31d4584d169cc4`).
+- Phase 1 local validation: `qualityCheck` pass; instrumented tests 6/0/0/0 on
+  API 31 and 6/0/0/0 on API 37 (sequential, one emulator at a time).
+- Phase 1 manual closure validations passed on both APIs: HOME role
+  grant/refuse/revoke, HOME return, fixture launch, fixture install/uninstall
+  catalog refresh, activity recreation, and no B-Morph crash.
+- Physical Samsung Galaxy S24+ validation was reported by the project owner:
+  debug APK install, HOME role, gesture HOME, drawer return, reboot persistence,
+  Quickstep operation, and switching B-Morph ↔ Lawnchair all passed. These are
+  **owner-reported** results, not independently executed by the development
+  agent; no physical-device logs were provided.
+- Phase 1 remote CI: PR run
+  [47387776698](https://github.com/Ruraam/B-Morph/actions/runs/47387776698)
+  — **success** on head `8cc5a91` before the merge.
+- Phase 1 debug APK: `/tmp/opencode/B-Morph-phase1-debug.apk` (SHA-256
+  `92b651e9811862260997cfaf91c5b37e62ceb486fde0a8145f31d4584d169cc4`).
+- Phase 2 persistence decision: platform `SQLiteOpenHelper` behind a
+  `WorkspaceStore` abstraction, with transactions and explicit schema
+  migrations. No Room/DataStore/KSP dependency is added.
 - No Billing dependency, entitlement code, trial gating, or purchase UI exists.
 
 ## Non-negotiable objectives and constraints
@@ -49,7 +61,8 @@ Do not duplicate those documents here.
   explicit authorization.
 - Do not copy upstream code or assets. Concepts may be reimplemented only after
   license review.
-- Work sequentially. Do not start Phase 2+ without explicit authorization.
+- Work sequentially. Phase 2 is authorized; do not start Phase 3+ without
+  explicit authorization.
 
 ## Validated architecture decisions
 
@@ -153,7 +166,7 @@ AGP 9.5.3 documents Gradle 9.6.0 as the minimum/default, JDK 17, Build Tools
 - Completed dependency verification metadata with a fresh Gradle cache so a
   clean CI checkout verifies all BOM/POM metadata.
 
-### Phase 1 (in progress)
+### Phase 1 (closed)
 
 - Aligned roadmap and permanent rules: B-Icon Engine remains Phase 3,
   commercialization is Phase 10 (`83f6ae8`).
@@ -170,19 +183,24 @@ AGP 9.5.3 documents Gradle 9.6.0 as the minimum/default, JDK 17, Build Tools
   error states, dynamic Material 3 colors, async icon loading, package/profile
   icon-cache invalidation, and launch error messaging (`ee8908d`).
 - JVM tests added for catalog/repository; Phase 0 diagnostic instrumented test
-  replaced by Phase 1 launcher instrumented tests (compiles; not yet run on
-  emulators in this batch).
+  replaced by Phase 1 launcher instrumented tests. The final Phase 1 suites ran
+  on API 31 and API 37 with 6 tests, 0 failures on each.
 
 ## In progress
 
-- None for this batch. Phase 1 core batch is implemented, locally validated,
-  CI-green on PR, and PR is open without merge.
+- Phase 2 — Home Workspace and Navigation Foundation: workspace domain,
+  SQLite persistence, home/drawer/dock UI, shortcut management, settings,
+  icon-engine contracts, performance baseline, and API 31/API 37 validation.
+- Phase 2 branch: `feature/phase2-workspace` from `main` after the Phase 1
+  closure docs commit.
 
 ## Remaining work
 
-- Address any review/CI/device feedback on PR #1.
-- Start Phase 2 only after explicit authorization.
-- Phase 10 remains unauthorized.
+- Complete the Phase 2 lots and record real test/CI evidence.
+- Keep Phase 1 tests green and preserve the package-visibility regression test.
+- Physical Samsung Galaxy S24+ validation of the Phase 2 debug APK is pending
+  unless the owner explicitly reports it.
+- Phase 3+ remains unauthorized.
 
 ## Files created or modified
 
@@ -258,18 +276,21 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
 
 ## Git state
 
-- Branch: `feature/phase1-launcher-core`.
+- Branch: `feature/phase2-workspace` from `main`.
 - Remote: `origin` = `https://github.com/Ruraam/B-Morph.git`.
 - Phase 0 reference: `4a3c089` (`docs: close Phase 0 with CI and Android 12 results`).
 - Phase 1 commits: `83f6ae8`, `4a44724`, `cc32f52`, `ee8908d`, `db655ba`,
   `9ae0142`, `61f24f1`, `3ef4666`, `182df3f` (package-visibility fix),
-  `3f8de5f` (closure docs), plus this final handoff cleanup.
-- PR: [#1](https://github.com/Ruraam/B-Morph/pull/1) (open, no merge).
-- Working tree: clean after the final handoff cleanup. The package-visibility
-  fix `182df3f` and closure docs `3f8de5f` are pushed and CI-green.
-- No push, force-push, or history rewrite was performed on `main`; the feature
-  branch was pushed normally.
+  `3f8de5f` (closure docs), `8cc5a91` (final handoff), merged by `91b2c68`.
+- PR: [#1](https://github.com/Ruraam/B-Morph/pull/1) (merged with a merge
+  commit; no squash, no rebase).
+- Working tree: Phase 1 closure docs committed on `main`, then Phase 2 work on
+  `feature/phase2-workspace`.
+- No push, force-push, or history rewrite was performed on `main`; feature
+  branches are pushed normally.
 - `local.properties` is intentionally untracked.
+- `assets/b-morph-banniere-animee.svg` is existing owner-provided artwork and is
+  not part of the launcher code path.
 
 ## Problems encountered and fixes
 

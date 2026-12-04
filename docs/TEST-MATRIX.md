@@ -72,6 +72,34 @@ The debug APK built from `182df3f` is
 `/tmp/opencode/B-Morph-phase1-debug.apk` for physical Samsung Galaxy S24+
 validation. The APK manifest contains the `<queries>` declaration.
 
+### Phase 1 physical device validation (reported by the project owner)
+
+The following checks were **reported by the project owner** on a Samsung Galaxy
+S24+. They were not executed or independently reproduced by the development
+agent, and no physical-device logs or screenshots were supplied.
+
+| Check | Reported result |
+|---|---|
+| Install the Phase 1 debug APK | PASS |
+| Grant the HOME role | PASS |
+| Gesture HOME navigation | PASS |
+| Return to the app catalog/drawer | PASS |
+| Launcher persistence after a full reboot | PASS |
+| Quickstep operation | PASS; no privileged Quickstep-service integration is claimed |
+| Switch default launcher from B-Morph to Lawnchair | PASS |
+| Switch default launcher from Lawnchair to B-Morph | PASS |
+
+These results are owner-reported evidence only. Automated emulator evidence
+remains the API 31/API 37 runs above. A Phase 2 physical validation is pending
+unless the owner reports it separately.
+
+### Phase 1 merge
+
+PR [#1](https://github.com/Ruraam/B-Morph/pull/1) was merged into `main` with a
+merge commit (`91b2c68`) after the final CI run
+[47387776698](https://github.com/Ruraam/B-Morph/actions/runs/47387776698)
+passed on head `8cc5a91`. No squash, rebase, or history rewrite was used.
+
 ## Instrumented tests
 
 ### Phase 0 (historical)
@@ -122,6 +150,10 @@ Phase 1 closure: GitHub Actions run
 [47385587127](https://github.com/Ruraam/B-Morph/actions/runs/47385587127)
 — **success** on head `182df3f` (package-visibility fix).
 
+Phase 1 final PR head: GitHub Actions run
+[47387776698](https://github.com/Ruraam/B-Morph/actions/runs/47387776698)
+— **success** on head `8cc5a91`; PR #1 then merged with merge commit `91b2c68`.
+
 ## Unit tests
 
 Phase 1 `testDebugUnitTest` covers:
@@ -166,8 +198,9 @@ No lint baseline was added. Warnings are documented, not suppressed.
 
 ## Limitations
 
-- No physical-device test has been run yet. A debug APK built from `182df3f` is
-  provided for Samsung Galaxy S24+ validation.
+- A physical Samsung Galaxy S24+ validation was **reported by the project
+  owner** and is listed above; it was not independently executed by the
+  development agent. Phase 2 physical validation is pending.
 - API 32–36, tablets, foldables, and OEM skins are untested. API 31 and API 37
   emulators were tested. Work profile, private space, and multi-profile behavior
   are deferred to the phases that own those features, as authorized.

@@ -7,32 +7,38 @@
 B-Morph is an independent Android launcher project by **Ruraam Technologies**.
 It is licensed under **GPL-3.0-only**.
 
-> **Phase 0 status: foundation only.** B-Morph is not yet a usable launcher.
-> It does not request the HOME role, does not appear as a HOME app, does not
-> discover installed apps, and does not load icon packs. The current APK is a
-> development shell used to prove the toolchain, architecture, tests, and
-> quality gates.
+> **Status: Phase 1 closed; Phase 2 (home workspace) in progress.** B-Morph is
+> now a usable launcher core: it can hold the HOME role, discover and launch
+> installed apps through public Android APIs, and show a home screen and app
+> drawer. Phase 2 adds a persistent multi-page workspace, dock, movable
+> shortcuts, settings, and icon-engine contracts. It is not a final product.
 
 ## What exists today
 
-- A minimal Compose application with application ID `com.ruraam.bmorph` and
-  `minSdk = 31`.
-- Pure-Kotlin identity constants and locale-independent search text
-  normalization, covered by JVM unit tests.
-- A Compose diagnostic screen and an instrumented UI test.
+- A Compose launcher with application ID `com.ruraam.bmorph` and `minSdk = 31`.
+- HOME role request/status flow and HOME/LAUNCHER entry points.
+- A profile-aware `LauncherApps` catalog with stable component + profile
+  identity, incremental package refresh, safe launch errors, and a bounded
+  native-icon cache.
+- The documented LAUNCHER `<queries>` declaration; no `QUERY_ALL_PACKAGES`.
+- A minimal home screen and app drawer with loading/empty/error states,
+  dynamic Material 3 colors, and basic accessibility.
+- Pure-Kotlin identity, catalog, and search-normalization logic with JVM tests.
 - Debug and unsigned release builds, R8 shrinking for release, lint, Detekt,
-  ktlint, CycloneDX SBOM generation, and a dependency-license allowlist check.
-- Gradle dependency verification metadata and a Gradle wrapper checksum.
-- Upstream research, architecture notes, ADRs, a threat model, and a Phase 1
-  roadmap.
+  ktlint, CycloneDX SBOM generation, dependency verification, and a
+  dependency-license allowlist check.
+- Upstream research, architecture notes, ADRs, a threat model, and phase
+  roadmaps.
 
-## What is deliberately absent
+## What is deliberately absent or still in progress
 
-- No HOME intent filter, role request, or default-launcher behavior.
-- No app discovery, workspace, search over installed apps, widgets, profiles,
-  icon packs, or launcher settings.
+- Phase 2 workspace persistence, multi-page home, dock, drag-and-drop, and
+  settings are being implemented; do not treat them as complete until the
+  Phase 2 test matrix says so.
+- No icon-pack engine, widgets, app search, theme engine, or B-Icon Studio.
 - No network permission, analytics, ads, accounts, trackers, or Play Services
   requirement.
+- No Billing, subscription, trial, or purchase UI.
 - No root, Shizuku, hidden APIs, dynamic code loading, or executable downloads.
 - No copied upstream launcher code. See
   [`docs/UPSTREAM-AUDIT.md`](docs/UPSTREAM-AUDIT.md) and
@@ -74,8 +80,8 @@ runs them and fails if the device install failed without executing any test:
 ./gradlew verifyConnectedTests
 ```
 
-The release APK is intentionally **unsigned** in Phase 0. Never commit signing
-keys or keystores.
+The release APK is intentionally **unsigned** until release engineering is
+authorized. Never commit signing keys or keystores.
 
 ## Documentation
 

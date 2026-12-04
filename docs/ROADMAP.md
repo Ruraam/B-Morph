@@ -27,7 +27,7 @@ to be a launcher.
 [`HANDOFF.md`](HANDOFF.md) are satisfied or explicitly reported as
 environment-limited; no launcher behavior is claimed.
 
-## Phase 1 — Launcher Core and Android Integration (authorized, in progress)
+## Phase 1 — Launcher Core and Android Integration (closed 2026-12-04)
 
 Goal: a first launcher that can be selected as Android's default home app,
 discovers the real launchable applications through public APIs, launches them
@@ -67,14 +67,65 @@ to package changes; errors do not crash the launcher; Phase 0 tests and gates
 remain valid; new tests pass on API 31 and API 37; remote CI is green; and
 remaining limitations are documented.
 
-## Phase 2 — Workspace and Personalization (not authorized)
+**Closure evidence:** the local API 31/API 37 runs and the package-visibility
+fix are recorded in [`TEST-MATRIX.md`](TEST-MATRIX.md). The project owner
+reported a successful physical Samsung Galaxy S24+ validation (install, HOME
+role, gesture HOME, drawer return, reboot persistence, Quickstep operation, and
+switching to/from Lawnchair). Those physical results are owner-reported, not
+independently executed by the development agent. PR
+[#1](https://github.com/Ruraam/B-Morph/pull/1) was merged with a merge commit
+after the final CI run passed.
 
-Tentative scope:
+## Phase 2 — Home Workspace and Navigation Foundation (authorized, in progress)
 
-- Persistent home pages, dock, folders, and drag-and-drop.
-- Grid, icon-size, and label customization with accessible defaults.
-- Workspace backup/restore and migration, designed without secrets.
-- Performance budgets and tests for persistence and layout.
+Goal: make B-Morph a usable launcher with a home workspace independent from the
+app drawer, persistent configuration, configurable grid/dock, movable shortcuts,
+and architecture ready for the future icon engine.
+
+Scope, in order:
+
+1. **Workspace architecture.** Android wallpaper, configurable grid, multiple
+   horizontal pages, bottom dock, page indicator, correct system insets, and
+   compatibility with gesture and three-button navigation. Separate home
+   workspace, app drawer, dock, navigation, workspace state, and persistence.
+2. **Navigation.** Vertical swipe opens the drawer; Android Back closes the
+   drawer and returns to the workspace; HOME returns to the workspace or closes
+   the drawer; horizontal page navigation; coherent activity recreation. Do not
+   intercept reserved system gestures and do not use privileged or accessibility
+   services to bypass Android limitations.
+3. **Shortcuts.** Long-press an app in the drawer to add it to the workspace;
+   move shortcuts within the grid and between pages; add/remove dock shortcuts;
+   remove a workspace shortcut without uninstalling the app; detect cell
+   collisions; handle uninstalled apps and catalog updates without losing the
+   saved layout.
+4. **Persistence.** Store pages, positions, app identities, dock contents, grid
+   dimensions, display preferences, and schema version. Use atomic transactions,
+   explicit migrations, off-main-thread I/O, no silent configuration loss, and
+   recovery after process death or reboot. Invalid or incomplete data must not be
+   silently destroyed.
+5. **Settings.** Rows/columns, icon size, labels, dock enablement and slot count,
+   page indicator, system wallpaper picker, and B-Morph/license information.
+   Apply changes live where possible. Grid changes must preserve existing
+   shortcuts or reposition them deterministically without silent loss.
+6. **Icon-engine preparation.** Define the contracts for native, adaptive,
+   monochrome, themed, and future icon-pack sources; keep the native
+   implementation; provide cache invalidation on package/theme changes. Do not
+   implement the full icon-pack parser in Phase 2.
+7. **Performance baseline.** Measure cold/warm start, HOME return, drawer opening,
+   scrolling, memory, icon loading, recomposition behavior, and a large catalog.
+   Document the measurement conditions and emulator limitations. Do not claim
+   unmeasured performance.
+
+Phase 2 does **not** include Billing, subscriptions or trials, a theme store, a
+full icon-pack engine, forced Material You generation, widgets, app folders,
+privileged Quickstep integration, root/Shizuku/ADB requirements, or cloud sync.
+
+**Exit criteria:** the workspace is functional and independent from the drawer;
+navigation is coherent; shortcuts are movable; the dock works; configuration
+survives a reboot; grid changes do not destroy shortcuts; settings work; Phase 1
+tests remain green; Phase 2 tests pass on API 31 and API 37; CI is green;
+limitations are documented; and physical validation is completed or explicitly
+declared pending.
 
 ## Phase 3 — B-Icon Engine (not authorized)
 
@@ -102,7 +153,7 @@ updates, and optional local providers. No network by default.
 ## Phase 6 — B-Theme Engine and Interface Variants (not authorized)
 
 Tentative scope: the complete Glass, Minimal, and Desktop interfaces, shared
-design tokens, and accessible theming. Phase 1 only provides a functional
+design tokens, and accessible theming. Phase 2 only provides a functional
 Material 3 foundation.
 
 ## Phase 7 — B-Icon Studio (not authorized)
