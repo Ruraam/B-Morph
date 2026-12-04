@@ -36,21 +36,71 @@ completed successfully.
 | 13 | `GRADLE_USER_HOME=/tmp/... ./gradlew --write-verification-metadata sha256 qualityCheck` | 0 | Fresh-cache resolution; metadata regenerated and gate passed | `gradle/verification-metadata.xml` |
 | 14 | GitHub Actions run [46990714991](https://github.com/Ruraam/B-Morph/actions/runs/46990714991) | success | Quality gate passed on commit `806d47f` | GitHub Actions |
 
+## Phase 1 batch (2026-12-03, local)
+
+| # | Command | Exit | Result | Evidence |
+|---|---|---|---|---|
+| P1-1 | `./gradlew --no-daemon testDebugUnitTest detekt ktlintCheck` (after data layer) | 0 | JVM tests + static checks pass | local log |
+| P1-2 | `./gradlew --no-daemon testDebugUnitTest detekt ktlintCheck :app:assembleDebug :app:assembleDebugAndroidTest` (after HOME/UI batch) | 0 | Unit/static checks pass, debug + androidTest APKs compile | local log |
+| P1-3 | `./gradlew --no-daemon qualityCheck` | 0 | Full quality gate pass; lint 0 errors, 2 known warnings | `app/build/reports/lint-results-debug.txt` |
+| P1-4 | `ANDROID_SERIAL=emulator-5554 ./gradlew --no-daemon verifyConnectedTests` on API 31 | 0 | 5 tests, 0 failures, 0 errors, 0 skipped | `TEST-B-Morph_API_31(AVD) - 12.xml` |
+| P1-5 | `ANDROID_SERIAL=emulator-5554 ./gradlew --no-daemon verifyConnectedTests` on API 37 | 0 | 5 tests, 0 failures, 0 errors, 0 skipped | `TEST-Medium_Phone_API_37.0(AVD) - 17.xml` |
+
+## Phase 1 closure batch (2026-12-04, local)
+
+The closure batch added the launcher package-visibility query. Before the fix,
+B-Morph's catalog showed only 2 apps on API 31 while Quickstep listed 19. After
+the `<queries>` declaration, B-Morph listed 20 apps on API 31 and 22 on API 37.
+
+| # | Command / validation | Exit | Result | Evidence |
+|---|---|---|---|---|
+| P1C-1 | `./gradlew --no-daemon qualityCheck` (after `<queries>` fix) | 0 | Full gate pass; 0 errors, 2 known warnings | local log |
+| P1C-2 | `ANDROID_SERIAL=emulator-5554 ./gradlew --no-daemon verifyConnectedTests` on API 31 | 0 | 6 tests, 0 failures, 0 errors, 0 skipped | `TEST-B-Morph_API_31(AVD) - 12.xml` |
+| P1C-3 | `ANDROID_SERIAL=emulator-5554 ./gradlew --no-daemon verifyConnectedTests` on API 37 | 0 | 6 tests, 0 failures, 0 errors, 0 skipped | `TEST-Medium_Phone_API_37.0(AVD) - 17.xml` |
+| P1C-4 | API 31 manual ADB/UiAutomator validation | n/a | HOME role grant and default UI, 20-app catalog, fixture launch, HOME return, fixture uninstall/reinstall refresh, role revoke, role request refusal, rotation recreation, no B-Morph crash | `/tmp/opencode/final-api31*` (local run logs) |
+| P1C-5 | API 37 manual ADB/UiAutomator validation | n/a | 22-app catalog, fixture launch, HOME return, fixture uninstall/reinstall refresh, role grant/revoke/refusal, rotation recreation, no B-Morph crash | `/tmp/opencode/final-api37` (local run logs) |
+| P1C-6 | GitHub Actions run [47385587127](https://github.com/Ruraam/B-Morph/actions/runs/47385587127) | success | Quality gate passed on commit `182df3f` | GitHub Actions |
+
+API 37's first scripted pass hit emulator orchestration races (role command and
+UI-dump timing, plus System UI ANRs); every failed item was re-run manually and
+passed. Only the manual re-runs are counted. The API 31 run had no such
+orchestration failures.
+
+The debug APK built from `182df3f` is
+`app/build/outputs/apk/debug/app-debug.apk` (33 MB, SHA-256
+`92b651e9811862260997cfaf91c5b37e62ceb486fde0a8145f31d4584d169cc4`), copied to
+`/tmp/opencode/B-Morph-phase1-debug.apk` for physical Samsung Galaxy S24+
+validation. The APK manifest contains the `<queries>` declaration.
+
 ## Instrumented tests
 
-`connectedDebugAndroidTest` ran on two emulators:
+### Phase 0 (historical)
 
-- API 37.0 (`emulator-5554`, Google APIs Play Store x86_64).
-- API 31.0 (`emulator-5554`, Google APIs x86_64, Android 12).
+API 37.0 and API 31.0 each ran 2 Phase 0 tests, 0 failures. The Phase 0 screen
+was replaced in Phase 1.
 
-Each run executed:
+### Phase 1 (2026-12-03 and closure batch 2026-12-04)
 
-- `com.ruraam.bmorph.MainActivityTest.phase0ScreenIsDisplayed`
-- `com.ruraam.bmorph.MainActivityTest.normalizationDiagnosticUpdates`
+`connectedDebugAndroidTest` ran sequentially (one emulator at a time):
 
-Both suites reported 2 tests, 0 failures, 0 errors, and 0 skipped. The API 31
-XML is `TEST-B-Morph_API_31(AVD) - 12.xml`; the earlier API 37 result was
-recorded before the API 31 run replaced the connected-results directory.
+- API 31.0 (`emulator-5554`, Google APIs x86_64, Android 12) — 6 tests, 0
+  failures, 0 errors, 0 skipped.
+- API 37.0 (`emulator-5554`, Google APIs Play Store x86_64, Android 17) — 6
+  tests, 0 failures, 0 errors, 0 skipped.
+
+Executed tests:
+
+- `MainActivityTest.homeScreenShowsDefaultLauncherState`
+- `MainActivityTest.drawerOpensAndShowsCatalogState`
+- `MainActivityTest.activityRecreationPreservesHomeScreen`
+- `MainActivityTest.defaultLauncherActionIsVisibleWhenNotDefaultOrRoleUnavailable`
+- `MainActivityTest.canLaunchBMorphFromDrawer`
+- `LauncherAppsVisibilityTest.launcherIntentQuerySeesInstalledLauncherActivities`
+
+The first API 37 attempt failed before test execution due to a transient adb
+package-manager install error (`Broken pipe`); `verifyConnectedTests` correctly
+reported 0 executed tests. The emulator was healthy on retry and the rerun
+passed. The transient failed attempt is not counted as a passing result.
 
 The wrapper task `verifyConnectedTests` checks the XML result and fails if no
 test case executed; this guards against a device-install failure being reported
@@ -60,23 +110,30 @@ stabilized and is not counted as a passing result.
 
 ## Remote CI
 
-GitHub Actions run
+Phase 0: GitHub Actions run
 [46990714991](https://github.com/Ruraam/B-Morph/actions/runs/46990714991)
 completed successfully on commit `806d47f2e2f9817531cbfea6e9fd93d453a1fc6a`.
-The `Quality gate` job ran the checked-in workflow, installed JDK 17,
-`platforms;android-37.1`, and Build Tools 36.0.0, then executed
-`./gradlew --no-daemon qualityCheck`. It did not run instrumented tests; those
-were executed locally on API 31 and API 37.
+
+Phase 1: PR [#1](https://github.com/Ruraam/B-Morph/pull/1), GitHub Actions run
+[47011970473](https://github.com/Ruraam/B-Morph/actions/runs/47011970473)
+— **success** on head `61f24f1`.
+
+Phase 1 closure: GitHub Actions run
+[47385587127](https://github.com/Ruraam/B-Morph/actions/runs/47385587127)
+— **success** on head `182df3f` (package-visibility fix).
 
 ## Unit tests
 
-`testDebugUnitTest` ran:
+Phase 1 `testDebugUnitTest` covers:
 
-- `com.ruraam.bmorph.core.AppIdentityTest` — 3 tests, 0 failures.
-- `com.ruraam.bmorph.core.SearchTextTest` — 5 tests, 0 failures.
+- `com.ruraam.bmorph.core.AppIdentityTest` — identity, phase, SDK/license.
+- `com.ruraam.bmorph.core.SearchTextTest` — normalization and matching.
+- `com.ruraam.bmorph.core.AppCatalogTest` — profile/component identity,
+  deduplication, stable ordering, incremental merge, disabled entries.
+- `com.ruraam.bmorph.apps.LauncherAppsRepositoryTest` — load, partial profile
+  failure, package/profile query, change events, launch mapping, label fallback.
 
-The tests cover identity constants, accent/case/whitespace normalization,
-locale-independent dotted-I handling, token matching, and empty-query behavior.
+All unit tests pass in the recorded Phase 1 runs.
 
 ## Lint warnings
 
@@ -109,14 +166,21 @@ No lint baseline was added. Warnings are documented, not suppressed.
 
 ## Limitations
 
-- No physical-device test has been run.
+- No physical-device test has been run yet. A debug APK built from `182df3f` is
+  provided for Samsung Galaxy S24+ validation.
 - API 32–36, tablets, foldables, and OEM skins are untested. API 31 and API 37
-  emulators were tested.
+  emulators were tested. Work profile, private space, and multi-profile behavior
+  are deferred to the phases that own those features, as authorized.
 - Instrumented tests require a booted emulator/device and are not run by hosted
   CI; they were executed locally on API 31 and API 37.
 - No performance, battery, or startup measurement is claimed.
-- GitHub Actions emitted non-fatal Node.js 20 deprecation notices for the pinned
-  action versions. They did not affect the successful run.
+- GitHub Actions emits non-fatal Node.js 20 deprecation notices for the pinned
+  action versions.
+- Phase 1 remote CI is green for PR #1 head `182df3f`; instrumented tests remain
+  local-only in CI.
+- API 37 manual orchestration needed retries because of emulator System UI ANRs;
+  the final manual re-runs passed. This is an emulator timing limitation, not a
+  claimed app failure.
 
 ## Reproduction
 

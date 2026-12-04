@@ -10,10 +10,10 @@ class AppIdentityTest {
     }
 
     @Test
-    fun `phase zero platform floor and target are pinned`() {
+    fun `phase one platform floor and target are pinned`() {
         assertEquals(31, AppIdentity.MIN_SDK)
         assertEquals(37, AppIdentity.TARGET_SDK)
-        assertEquals(0, AppIdentity.PHASE)
+        assertEquals(1, AppIdentity.PHASE)
     }
 
     @Test

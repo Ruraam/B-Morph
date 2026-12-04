@@ -1,9 +1,9 @@
 # Monetization Orientation
 
 > **Status: product and architecture direction only.** Nothing in this document
-> is implemented. Phase 0 adds no Billing dependency, no payment code, no
+> is implemented. Phase 1 adds no Billing dependency, no payment code, no
 > entitlement check, and no network permission. Commercial work starts only
-> after explicit authorization and after the Phase 0 closure is complete.
+> after explicit authorization, after launcher stabilization, and in Phase 10.
 
 ## Product model
 
@@ -87,7 +87,7 @@ Rules:
 - The Play Billing adapter is replaceable. A different store or a future
   direct-distribution mechanism must be addable without changing launcher code.
 - The entitlement layer exposes a small state model, not raw purchase objects.
-- No payment SDK is added to the Phase 0 single-module build. The module graph
+- No payment SDK is added to the current single-module build. The module graph
   above is a direction, not an instruction to create empty modules now.
 - Billing code must not own workspace storage, icon caches, or rendering
   surfaces.
@@ -205,5 +205,5 @@ prevented from switching away.
 - How to keep the minimal launcher genuinely useful without giving away the
   full differentiated product.
 
-These questions must be resolved before Phase 3 work starts. They do not
+These questions must be resolved before Phase 10 work starts. They do not
 authorize implementation now.

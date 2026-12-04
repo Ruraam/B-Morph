@@ -8,6 +8,6 @@ object AppIdentity {
     const val APPLICATION_ID = "com.ruraam.bmorph"
     const val MIN_SDK = 31
     const val TARGET_SDK = 37
-    const val PHASE = 0
+    const val PHASE = 1
     const val LICENSE = "GPL-3.0-only"
 }

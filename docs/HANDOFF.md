@@ -8,12 +8,28 @@ Do not duplicate those documents here.
 
 ## Current phase and batch
 
-- **Phase 0 — Foundation only. Phase 1 is not authorized.**
-- Batch: Phase 0 closure — repository published, remote CI passed, API 31 and
-  API 37 instrumented tests passed, and the future commercial orientation was
-  documented.
-- No launcher role, HOME intent filter, app discovery, icon-pack loading, widget
-  hosting, or launcher functionality is implemented or claimed.
+- **Phase 1 — Launcher Core and Android Integration (authorized; closure
+  validations complete, PR open, not merged).**
+- Branch: `feature/phase1-launcher-core` (from Phase 0 reference `4a3c089`).
+- Batch completed: roadmap alignment, pure catalog/domain, `LauncherApps` data
+  layer, HOME/LAUNCHER manifest filters, `RoleManager` request/status wiring,
+  minimal home/drawer Compose UI, async catalog loading, incremental package
+  refresh with generation-based race handling, icon cache invalidation, launch
+  error handling, and the launcher package-visibility `<queries>` declaration.
+- Critical closure fix: without `<queries>`, API 31+ package visibility limited
+  B-Morph's catalog to 2 system apps while Quickstep listed 19. The narrow
+  LAUNCHER intent query restores the full catalog (20 apps on API 31, 22 on
+  API 37) without `QUERY_ALL_PACKAGES`. A connected regression test covers it.
+- Local validation: `qualityCheck` pass; instrumented tests 6/0/0/0 on API 31
+  and 6/0/0/0 on API 37 (sequential, one emulator at a time).
+- Manual closure validations passed on both APIs: HOME role grant/refuse/revoke,
+  HOME return, fixture launch, fixture install/uninstall catalog refresh,
+  activity recreation, and no B-Morph crash.
+- Remote CI: PR [#1](https://github.com/Ruraam/B-Morph/pull/1) run
+  [47385587127](https://github.com/Ruraam/B-Morph/actions/runs/47385587127)
+  — **success** on head `182df3f`. PR open, not merged.
+- Debug APK for physical validation: `/tmp/opencode/B-Morph-phase1-debug.apk`
+  (SHA-256 `92b651e9811862260997cfaf91c5b37e62ceb486fde0a8145f31d4584d169cc4`).
 - No Billing dependency, entitlement code, trial gating, or purchase UI exists.
 
 ## Non-negotiable objectives and constraints
@@ -33,12 +49,12 @@ Do not duplicate those documents here.
   explicit authorization.
 - Do not copy upstream code or assets. Concepts may be reimplemented only after
   license review.
-- Work sequentially. Do not start Phase 1 without explicit authorization.
+- Work sequentially. Do not start Phase 2+ without explicit authorization.
 
 ## Validated architecture decisions
 
-- Single Android application module `:app` in Phase 0; add modules only when
-  they contain real code.
+- Single Android application module `:app`; add modules only when they contain
+  real code.
 - Package-by-feature under `com.ruraam.bmorph`; pure Kotlin stays in `core`
   without Android imports.
 - Compose UI; native views only with a documented justification.
@@ -105,6 +121,8 @@ AGP 9.5.3 documents Gradle 9.6.0 as the minimum/default, JDK 17, Build Tools
 
 ## Completed work
 
+### Phase 0 (closed)
+
 - Audited upstream repositories at exact commits:
   - AOSP Launcher3 `2663cf0a414bd603d6a833cb691cea76eb1897b7`
   - Lawnchair `e3aed0498f2d389bccf079962890a097086039c9`
@@ -135,59 +153,93 @@ AGP 9.5.3 documents Gradle 9.6.0 as the minimum/default, JDK 17, Build Tools
 - Completed dependency verification metadata with a fresh Gradle cache so a
   clean CI checkout verifies all BOM/POM metadata.
 
+### Phase 1 (in progress)
+
+- Aligned roadmap and permanent rules: B-Icon Engine remains Phase 3,
+  commercialization is Phase 10 (`83f6ae8`).
+- Added pure-Kotlin app catalog domain: `AppKey`/`AppEntry` identity by
+  component + user profile, stable accent/case-insensitive ordering, dedup,
+  and incremental per-package/profile merge (`4a44724`).
+- Added Android launcher data foundation: `LauncherAppsSource`,
+  `AndroidLauncherAppsSource` (public `LauncherApps` + profile broadcasts),
+  `LauncherAppsRepository` (load/query/launch/icon mapping), bounded icon cache,
+  and `HomeRoleController` (`cc32f52`).
+- Added HOME integration and minimal launcher UI: HOME/DEFAULT/LAUNCHER intent
+  filters, `singleTask` activity, `RoleManager` status/request flow, on-resume
+  role refresh, home-settings fallback, home/drawer Compose UI, loading/empty/
+  error states, dynamic Material 3 colors, async icon loading, package/profile
+  icon-cache invalidation, and launch error messaging (`ee8908d`).
+- JVM tests added for catalog/repository; Phase 0 diagnostic instrumented test
+  replaced by Phase 1 launcher instrumented tests (compiles; not yet run on
+  emulators in this batch).
+
 ## In progress
 
-- None. Phase 0 is closed. The final documentation commit is the one containing
-  this handoff; its CI run is reported in the closure report.
+- None for this batch. Phase 1 core batch is implemented, locally validated,
+  CI-green on PR, and PR is open without merge.
 
 ## Remaining work
 
-- Start Phase 1 only after explicit authorization.
-- Phase 3 commercial work only after explicit authorization and legal review.
+- Address any review/CI/device feedback on PR #1.
+- Start Phase 2 only after explicit authorization.
+- Phase 10 remains unauthorized.
 
 ## Files created or modified
 
-- Root: `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE`, `AGENTS.md`,
-  `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`,
-  `gradle/libs.versions.toml`, `gradlew`, `gradlew.bat`,
-  `gradle/wrapper/*`, `gradle/verification-metadata.xml`, `.gitignore`,
-  `.gitattributes`, `.editorconfig`.
-- App: `app/build.gradle.kts`, `app/proguard-rules.pro`,
-  `app/src/main/AndroidManifest.xml`,
-  `app/src/main/java/com/ruraam/bmorph/**`,
-  `app/src/main/res/**`, `app/src/test/**`, `app/src/androidTest/**`.
-- Quality/CI: `config/detekt/detekt.yml`,
-  `scripts/check-sbom-licenses.py`,
-  `scripts/check-connected-test-results.py`, `.github/workflows/ci.yml`.
-- Docs: `docs/HANDOFF.md`, `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`,
-  `docs/UPSTREAM-AUDIT.md`, `docs/LICENSE-MATRIX.md`,
-  `docs/ICON-PACK-SPEC.md`, `docs/COMPATIBILITY.md`, `docs/THREAT-MODEL.md`,
-  `docs/PERFORMANCE.md`, `docs/TEST-MATRIX.md`, `docs/BUILD.md`,
-  `docs/MONETIZATION.md`, `docs/adr/0001-toolchain.md`,
-  `docs/adr/0002-module-structure.md`,
-  `docs/adr/0003-quality-gates.md`, `docs/adr/0004-phase0-ui.md`.
+- Phase 0 baseline: see git history through `4a3c089` (foundation, docs, CI,
+  quality gates).
+- Phase 1 docs/rules: `AGENTS.md`, `docs/ROADMAP.md`,
+  `docs/MONETIZATION.md`, `docs/ICON-PACK-SPEC.md`, `docs/HANDOFF.md`.
+- Phase 1 core: `app/src/main/java/com/ruraam/bmorph/core/AppEntry.kt`,
+  `app/src/main/java/com/ruraam/bmorph/core/AppCatalog.kt`,
+  `app/src/main/java/com/ruraam/bmorph/core/AppIdentity.kt`,
+  `app/src/test/java/com/ruraam/bmorph/core/AppCatalogTest.kt`,
+  `app/src/test/java/com/ruraam/bmorph/core/AppIdentityTest.kt`.
+- Phase 1 app data layer: `app/src/main/java/com/ruraam/bmorph/apps/*`,
+  `app/src/main/java/com/ruraam/bmorph/home/HomeRoleController.kt`,
+  `app/src/test/java/com/ruraam/bmorph/apps/LauncherAppsRepositoryTest.kt`.
+- Phase 1 UI/integration: `app/src/main/AndroidManifest.xml`,
+  `app/src/main/java/com/ruraam/bmorph/MainActivity.kt`,
+  `app/src/main/java/com/ruraam/bmorph/ui/LauncherViewModel.kt`,
+  `app/src/main/java/com/ruraam/bmorph/ui/LauncherScreen.kt`,
+  `app/src/main/res/values/strings.xml`,
+  `app/src/androidTest/java/com/ruraam/bmorph/MainActivityTest.kt`,
+  `app/src/androidTest/java/com/ruraam/bmorph/LauncherAppsVisibilityTest.kt`,
+  `docs/THREAT-MODEL.md`.
 
 ## Real build and test results
 
-All commands were run from a local checkout on 2026-12-02.
-Exact evidence is in [`TEST-MATRIX.md`](TEST-MATRIX.md).
+Phase 0 closure evidence (2026-12-02) remains valid and is recorded in
+[`TEST-MATRIX.md`](TEST-MATRIX.md) and git history.
 
 | Command | Result |
 |---|---|
-| `./gradlew --version` | Gradle 9.6.0, JVM 17.0.21.1 |
-| `./gradlew assembleDebug` | Pass; debug APK 32 MB |
-| `./gradlew testDebugUnitTest assembleRelease` | Pass; 8 tests, 0 failures; release APK 2.0 MB unsigned |
-| `./gradlew lintDebug` | Pass; 0 errors, 2 documented warnings |
-| `./gradlew detekt ktlintCheck` | Pass |
-| `./gradlew verifySbomLicenses` | Pass; 102/102 components allowlisted |
-| `./gradlew clean qualityCheck assembleDebugAndroidTest` | Pass |
-| `./gradlew qualityCheck` (final) | Pass; Detekt/ktlint reran after input declarations were added |
-| `./gradlew verifyConnectedTests` (API 37) | Pass; 2 instrumented tests, 0 failures, 0 errors, 0 skipped |
-| `./gradlew verifyConnectedTests` (API 31) | Pass; 2 instrumented tests, 0 failures, 0 errors, 0 skipped |
-| Fresh-cache metadata regeneration + `qualityCheck` | Pass; 516 components / 954 artifacts recorded |
-| GitHub Actions `CI` run 46990714991 | Success; `qualityCheck` passed on `806d47f` |
+| Phase 0 `./gradlew qualityCheck` | Pass (see TEST-MATRIX) |
+| Phase 0 `verifyConnectedTests` API 37 / API 31 | Pass; 2 tests, 0 failures each |
+| Phase 0 GitHub Actions 46990714991 | Success on `806d47f` |
 
-No result is reported as passing until the command completed successfully.
+Phase 1 batch evidence (2026-12-03, local):
+
+| Command | Result |
+|---|---|
+| `./gradlew --no-daemon testDebugUnitTest detekt ktlintCheck` (after `4a44724`) | Pass; 16 unit tests, 0 failures |
+| `./gradlew --no-daemon testDebugUnitTest detekt ktlintCheck` (after `cc32f52`) | Pass; BUILD SUCCESSFUL |
+| `./gradlew --no-daemon qualityCheck` (Phase 1, 2026-12-03) | Pass; 0 errors, 2 known lint warnings |
+| `ANDROID_SERIAL=emulator-5554 ./gradlew --no-daemon verifyConnectedTests` (API 31) | Pass; 5 tests, 0 failures, 0 errors, 0 skipped |
+| `ANDROID_SERIAL=emulator-5554 ./gradlew --no-daemon verifyConnectedTests` (API 37) | Pass; 5 tests, 0 failures, 0 errors, 0 skipped (first attempt had transient adb install failure; rerun passed) |
+| GitHub Actions PR run [47011970473](https://github.com/Ruraam/B-Morph/actions/runs/47011970473) | Success on `61f24f1` |
+
+Phase 1 closure batch evidence (2026-12-04, local):
+
+| Command / validation | Result |
+|---|---|
+| `./gradlew --no-daemon qualityCheck` (after `<queries>` fix) | Pass; 0 errors, 2 known lint warnings |
+| `ANDROID_SERIAL=emulator-5554 ./gradlew --no-daemon verifyConnectedTests` (API 31) | Pass; 6 tests, 0 failures, 0 errors, 0 skipped |
+| `ANDROID_SERIAL=emulator-5554 ./gradlew --no-daemon verifyConnectedTests` (API 37) | Pass; 6 tests, 0 failures, 0 errors, 0 skipped |
+| API 31 manual ADB/UiAutomator closure validation | Pass; role grant/default/refuse/revoke, HOME return, 20-app catalog, fixture launch, fixture uninstall/reinstall refresh, rotation, no crash |
+| API 37 manual ADB/UiAutomator closure validation | Pass after retries; 22-app catalog, fixture launch, HOME return, fixture uninstall/reinstall refresh, role grant/refuse/revoke, rotation, no crash |
+| GitHub Actions run [47385587127](https://github.com/Ruraam/B-Morph/actions/runs/47385587127) | Success on `182df3f` |
+| Debug APK | `app/build/outputs/apk/debug/app-debug.apk`, 33 MB, SHA-256 `92b651e9811862260997cfaf91c5b37e62ceb486fde0a8145f31d4584d169cc4` |
 
 ## Reproduction commands
 
@@ -206,12 +258,17 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
 
 ## Git state
 
-- Branch: `main`.
+- Branch: `feature/phase1-launcher-core`.
 - Remote: `origin` = `https://github.com/Ruraam/B-Morph.git`.
-- Phase 0 content commit: `1e4addf` (`chore: establish verified Phase 0 foundation`).
-- CI-verified commit: `806d47f2e2f9817531cbfea6e9fd93d453a1fc6a`.
-- Final documentation commit: see `git log -1`.
-- No force-push and no history rewrite occurred.
+- Phase 0 reference: `4a3c089` (`docs: close Phase 0 with CI and Android 12 results`).
+- Phase 1 commits: `83f6ae8`, `4a44724`, `cc32f52`, `ee8908d`, `db655ba`,
+  `9ae0142`, `61f24f1`, `3ef4666`, `182df3f` (package-visibility fix),
+  `3f8de5f` (closure docs), plus this final handoff cleanup.
+- PR: [#1](https://github.com/Ruraam/B-Morph/pull/1) (open, no merge).
+- Working tree: clean after the final handoff cleanup. The package-visibility
+  fix `182df3f` and closure docs `3f8de5f` are pushed and CI-green.
+- No push, force-push, or history rewrite was performed on `main`; the feature
+  branch was pushed normally.
 - `local.properties` is intentionally untracked.
 
 ## Problems encountered and fixes
@@ -234,21 +291,34 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
   `packages: platform-tools` and kept explicit platform/build-tools installs.
 - CI dependency verification missed 16 BOM/POM metadata files: regenerated the
   metadata with a fresh `GRADLE_USER_HOME`; no dependency version changed.
+- API 31+ package visibility limited B-Morph's catalog to 2 apps instead of 20.
+  Added the documented LAUNCHER `<queries>` intent and a connected regression
+  test; no `QUERY_ALL_PACKAGES` permission added.
+- API 37 manual orchestration hit emulator System UI ANRs and role/dump timing
+  races. Failed items were re-run manually and passed; only final re-runs are
+  counted.
 
 ## Blockers, risks, and technical debt
 
-- Instrumented tests need a working emulator/device. The API 37 emulator was
-  slow to boot and one install attempt hit a transient offline state; the
-  `verifyConnectedTests` guard prevents a zero-test run from being reported as a
-  pass. API 31 and API 37 both pass.
-- GitHub Actions emits non-fatal Node.js 20 deprecation notices for the pinned
-  action versions. The run still succeeds; upgrading actions is a separate,
-  deliberate change.
-- Kotlin 2.5.0 + Compose 1.13.1 is proven by a real build, but the combination is
-  newer than the upstream projects audited; keep the fallback in
+- Phase 1 closure validation is complete; the code fix `182df3f` and closure
+  docs `3f8de5f` are CI-green, and the PR is open without merge. Phase 2+
+  remains unauthorized.
+- `AndroidLauncherAppsSource` uses public `LauncherApps`/profile broadcasts;
+  real device/profile behavior (work profile, private space, suspended apps)
+  is deferred to the phases that own those features.
+- Physical Samsung Galaxy S24+ validation is pending on the provided debug APK.
+- Icon cache is memory-only and bounded; no disk cache and no icon-pack support
+  (icon packs remain Phase 3).
+- Instrumented test coverage is minimal/smoke-level for role/catalog/launch; it
+  does not cover package install/remove events, work profile, or OEM variants.
+- Instrumented tests need a working emulator/device. `verifyConnectedTests`
+  guards against zero-test false positives.
+- GitHub Actions emits non-fatal Node.js 20 deprecation notices for pinned
+  action versions; upgrading actions is a separate deliberate change.
+- Kotlin 2.5.0 + Compose 1.13.1 is proven by build, but keep the fallback in
   `adr/0001-toolchain.md` in mind if a future upgrade breaks.
-- The release APK is unsigned; signing is a future release-engineering decision.
-- The `mipmap-anydpi-v26` and Gradle-version lint warnings are intentional and
+- Release APK is unsigned until release engineering is authorized.
+- `mipmap-anydpi-v26` and Gradle-version lint warnings are intentional and
   documented.
 - No physical-device, API 32–36, tablet, foldable, or OEM testing yet.
 - No performance or startup claims yet.
@@ -257,22 +327,19 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
 
 ## Next precise action
 
-1. Do not start Phase 1 or Phase 3 without explicit authorization.
-2. If Phase 1 is authorized, begin with the Phase 1 gate in
-   [`ROADMAP.md`](ROADMAP.md) and update the threat model before adding the HOME
-   role, app discovery, icon packs, or widgets.
-3. If a new work batch starts, update this handoff first so the next model has
-   current state.
+1. Address any PR #1 review/CI feedback if it appears.
+2. Do not merge PR #1 and do not start Phase 2 without explicit authorization.
+3. If Phase 2 is authorized, begin with the Phase 2 gate in `docs/ROADMAP.md`
+   and update docs/HANDOFF before coding.
 
-## Remaining validation criteria
+## Remaining validation criteria (Phase 1)
 
-- Debug and unsigned release APKs build from a clean checkout. (CI did this.)
-- Unit tests pass; instrumented tests pass on API 31 and API 37 (2 tests, 0
-  failures on each).
-- Lint, Detekt, ktlint, SBOM generation, and license allowlist checks pass.
-- Dependency verification metadata verifies a fresh-cache build and the hosted
-  CI build.
-- CI workflow is syntactically valid and runs the same `qualityCheck` gate.
-  (Run 46990714991 passed.)
-- All required Phase 0 docs are present, accurate, and free of unverified claims.
-- Git commits exist and are pushed; no force-push or history rewrite occurred.
+- B-Morph can be selected as default HOME launcher via `RoleManager`; HOME
+  returns to B-Morph; refusal/fallback behavior is safe.
+- Installed launchable apps are discovered via `LauncherApps` and displayed with
+  stable ordering and profile-aware identity.
+- Launch handles removed/unavailable/SecurityException cases without crash.
+- Catalog reacts to package/profile changes incrementally.
+- Phase 0 tests remain valid; new unit/instrumented tests pass on API 31 and 37.
+- `./gradlew --no-daemon qualityCheck` passes; APKs build; remote CI is green.
+- `docs/HANDOFF.md`, `docs/TEST-MATRIX.md`, and threat model reflect reality.

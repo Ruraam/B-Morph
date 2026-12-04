@@ -1,6 +1,6 @@
 # Roadmap
 
-## Phase 0 — Foundation (current)
+## Phase 0 — Foundation (closed)
 
 Goal: a reproducible, tested, documented Android foundation that does not claim
 to be a launcher.
@@ -27,44 +27,102 @@ to be a launcher.
 [`HANDOFF.md`](HANDOFF.md) are satisfied or explicitly reported as
 environment-limited; no launcher behavior is claimed.
 
-## Phase 1 — First usable launcher (not authorized)
+## Phase 1 — Launcher Core and Android Integration (authorized, in progress)
 
-Phase 1 starts only after explicit authorization. Tentative scope, in order:
+Goal: a first launcher that can be selected as Android's default home app,
+discovers the real launchable applications through public APIs, launches them
+safely, and provides a minimal usable home screen and app drawer.
 
-1. **Launcher role and HOME entry point.** Request the HOME role through
-   `RoleManager`, handle refusal, and keep a safe non-launcher fallback.
-2. **App discovery and launch.** Use `LauncherApps` with profile awareness;
-   request only the minimum permissions; handle work profiles and user
-   restrictions.
-3. **Workspace and app list.** Pages, folders, drag-and-drop, persistence, and
-   accessibility.
-4. **Search.** Query normalization, ranking, and fast result updates.
-5. **Icon packs and themed icons.** Parse `appfilter.xml` as untrusted input;
-   support adaptive-icon monochrome fallback; cache safely.
-6. **Widgets.** `AppWidgetHost` binding, configuration, resize, and cleanup.
-7. **Settings and backup.** Export/import without secrets; document every
-   permission and data flow.
+Scope, in order:
 
-Each item needs tests, a threat-model update, and a performance budget before it
-is called complete.
+1. **HOME integration.** Declare the HOME activity, use
+   `RoleManager.ROLE_HOME` for the explicit default-launcher request, handle
+   refusal, and keep a safe non-launcher fallback.
+2. **App catalog.** Use `LauncherApps` with profile awareness. Identity is the
+   component plus user profile. Handle labels, original icons, stable
+   alphabetical ordering, multiple activities per package, enabled/suspended/
+   unavailable apps, incremental refresh, and errors. No `QUERY_ALL_PACKAGES`
+   unless a documented technical need appears.
+3. **Launching.** Launch through public `LauncherApps` APIs with the correct
+   user profile. Handle removed packages, security errors, and unavailable
+   activities without crashing.
+4. **Minimal interface.** Replace the Phase 0 diagnostic with a home screen,
+   app drawer, icon grid, labels, smooth scrolling, home/drawer navigation,
+   loading/error/empty states, light/dark themes, dynamic Material You colors,
+   and basic accessibility. This is a functional foundation, not the final
+   B-Morph design.
+5. **Robustness.** Asynchronous catalog loading, no expensive disk work on the
+   main thread, a bounded native-icon cache, correct coroutine cancellation,
+   incremental updates, callback registration/unregistration, activity
+   recreation, and no known leaks. No speculative optimization.
 
-## Phase 2 — Differentiation
+Phase 1 does **not** include the persistent workspace, folders, advanced
+customization, the universal icon-pack engine, widgets, B-Search, B-Theme
+Engine, B-Icon Studio, or any commercial feature. Those are later phases and
+must not be started implicitly.
 
-Candidate work, not committed:
+**Exit criteria:** B-Morph can be selected as the default launcher; HOME returns
+to it; installed apps are discovered, displayed, and launched; the catalog reacts
+to package changes; errors do not crash the launcher; Phase 0 tests and gates
+remain valid; new tests pass on API 31 and API 37; remote CI is green; and
+remaining limitations are documented.
 
-- Advanced customization (grid, dock, gestures) with accessible defaults.
-- Icon-pack authoring helpers and validation tooling.
-- Search providers and optional local integrations.
-- Backup/restore and migration tooling.
-- Localization and RTL hardening.
-- Baseline profiles and startup optimization.
-- Foldable and large-screen layouts.
+## Phase 2 — Workspace and Personalization (not authorized)
 
-## Phase 3 — Commercial distribution (not authorized, not scheduled)
+Tentative scope:
 
-Goal: a one-time purchase with a free trial, without compromising the GPLv3
-rights or the launcher's offline behavior. See
-[`MONETIZATION.md`](MONETIZATION.md).
+- Persistent home pages, dock, folders, and drag-and-drop.
+- Grid, icon-size, and label customization with accessible defaults.
+- Workspace backup/restore and migration, designed without secrets.
+- Performance budgets and tests for persistence and layout.
+
+## Phase 3 — B-Icon Engine (not authorized)
+
+Goal: a universal, safe icon-pack engine. This phase remains the home of
+icon-pack support; it is not part of Phase 1.
+
+Tentative scope:
+
+- Parse `appfilter.xml` and related metadata as untrusted input.
+- Support adaptive icons, monochrome/themed fallback, and per-app overrides.
+- Bounded caches, package-change invalidation, and cancellation.
+- Parser fuzz/property tests, size limits, and a large-pack performance test.
+- See [`ICON-PACK-SPEC.md`](ICON-PACK-SPEC.md).
+
+## Phase 4 — Widgets (not authorized)
+
+Tentative scope: `AppWidgetHost` binding, configuration, resize, cleanup, and
+provider/profile validation.
+
+## Phase 5 — B-Search (not authorized)
+
+Tentative scope: local app search, query normalization, ranking, fast result
+updates, and optional local providers. No network by default.
+
+## Phase 6 — B-Theme Engine and Interface Variants (not authorized)
+
+Tentative scope: the complete Glass, Minimal, and Desktop interfaces, shared
+design tokens, and accessible theming. Phase 1 only provides a functional
+Material 3 foundation.
+
+## Phase 7 — B-Icon Studio (not authorized)
+
+Tentative scope: icon-pack authoring, validation, preview, and export tooling.
+
+## Phase 8 — Performance, Accessibility, and Large Screens (not authorized)
+
+Tentative scope: baseline profiles, startup and frame budgets, foldable/tablet
+layouts, RTL and localization hardening, and measured improvements.
+
+## Phase 9 — Stabilization and Release Candidate (not authorized)
+
+Tentative scope: migration testing, release engineering, signing policy,
+compatibility matrix completion, and final security/privacy review.
+
+## Phase 10 — Commercialization (not authorized, after launcher stabilization)
+
+Goal: a one-time purchase with a free trial, without compromising GPLv3 rights
+or the launcher's offline behavior. See [`MONETIZATION.md`](MONETIZATION.md).
 
 Tentative scope, in order:
 
@@ -88,12 +146,12 @@ launcher switching; the GPL source-build path remains intact; and no
 subscription, ads, telemetry, mandatory account, or intrusive DRM exists.
 
 Do not add a Billing dependency, payment SDK, entitlement code, or commercial
-UI before Phase 3 is explicitly authorized.
+UI before Phase 10 is explicitly authorized.
 
 ## Non-goals
 
 - Trackers, ads, accounts, or mandatory Play Services.
-- Network access in Phase 0; any future network feature needs a threat-model
+- Network access in Phase 1; any future network feature needs a threat-model
   update and explicit approval.
 - Root, Shizuku, hidden APIs, or privileged system permissions.
 - WebView-based core UI.
