@@ -8,18 +8,28 @@ Do not duplicate those documents here.
 
 ## Current phase and batch
 
-- **Phase 1 — Launcher Core and Android Integration (authorized, in progress).**
+- **Phase 1 — Launcher Core and Android Integration (authorized; closure
+  validations complete, PR open, not merged).**
 - Branch: `feature/phase1-launcher-core` (from Phase 0 reference `4a3c089`).
 - Batch completed: roadmap alignment, pure catalog/domain, `LauncherApps` data
   layer, HOME/LAUNCHER manifest filters, `RoleManager` request/status wiring,
   minimal home/drawer Compose UI, async catalog loading, incremental package
-  refresh with generation-based race handling, icon cache invalidation, and
-  launch error handling.
-- Local validation: `qualityCheck` pass; instrumented tests 5/0/0/0 on API 31
-  and 5/0/0/0 on API 37 (sequential, one emulator at a time).
+  refresh with generation-based race handling, icon cache invalidation, launch
+  error handling, and the launcher package-visibility `<queries>` declaration.
+- Critical closure fix: without `<queries>`, API 31+ package visibility limited
+  B-Morph's catalog to 2 system apps while Quickstep listed 19. The narrow
+  LAUNCHER intent query restores the full catalog (20 apps on API 31, 22 on
+  API 37) without `QUERY_ALL_PACKAGES`. A connected regression test covers it.
+- Local validation: `qualityCheck` pass; instrumented tests 6/0/0/0 on API 31
+  and 6/0/0/0 on API 37 (sequential, one emulator at a time).
+- Manual closure validations passed on both APIs: HOME role grant/refuse/revoke,
+  HOME return, fixture launch, fixture install/uninstall catalog refresh,
+  activity recreation, and no B-Morph crash.
 - Remote CI: PR [#1](https://github.com/Ruraam/B-Morph/pull/1) run
-  [47011970473](https://github.com/Ruraam/B-Morph/actions/runs/47011970473)
-  — **success** on head `61f24f1`. PR open, not merged.
+  [47385587127](https://github.com/Ruraam/B-Morph/actions/runs/47385587127)
+  — **success** on head `182df3f`. PR open, not merged.
+- Debug APK for physical validation: `/tmp/opencode/B-Morph-phase1-debug.apk`
+  (SHA-256 `92b651e9811862260997cfaf91c5b37e62ceb486fde0a8145f31d4584d169cc4`).
 - No Billing dependency, entitlement code, trial gating, or purchase UI exists.
 
 ## Non-negotiable objectives and constraints
@@ -194,6 +204,7 @@ AGP 9.5.3 documents Gradle 9.6.0 as the minimum/default, JDK 17, Build Tools
   `app/src/main/java/com/ruraam/bmorph/ui/LauncherScreen.kt`,
   `app/src/main/res/values/strings.xml`,
   `app/src/androidTest/java/com/ruraam/bmorph/MainActivityTest.kt`,
+  `app/src/androidTest/java/com/ruraam/bmorph/LauncherAppsVisibilityTest.kt`,
   `docs/THREAT-MODEL.md`.
 
 ## Real build and test results
@@ -218,6 +229,18 @@ Phase 1 batch evidence (2026-12-03, local):
 | `ANDROID_SERIAL=emulator-5554 ./gradlew --no-daemon verifyConnectedTests` (API 37) | Pass; 5 tests, 0 failures, 0 errors, 0 skipped (first attempt had transient adb install failure; rerun passed) |
 | GitHub Actions PR run [47011970473](https://github.com/Ruraam/B-Morph/actions/runs/47011970473) | Success on `61f24f1` |
 
+Phase 1 closure batch evidence (2026-12-04, local):
+
+| Command / validation | Result |
+|---|---|
+| `./gradlew --no-daemon qualityCheck` (after `<queries>` fix) | Pass; 0 errors, 2 known lint warnings |
+| `ANDROID_SERIAL=emulator-5554 ./gradlew --no-daemon verifyConnectedTests` (API 31) | Pass; 6 tests, 0 failures, 0 errors, 0 skipped |
+| `ANDROID_SERIAL=emulator-5554 ./gradlew --no-daemon verifyConnectedTests` (API 37) | Pass; 6 tests, 0 failures, 0 errors, 0 skipped |
+| API 31 manual ADB/UiAutomator closure validation | Pass; role grant/default/refuse/revoke, HOME return, 20-app catalog, fixture launch, fixture uninstall/reinstall refresh, rotation, no crash |
+| API 37 manual ADB/UiAutomator closure validation | Pass after retries; 22-app catalog, fixture launch, HOME return, fixture uninstall/reinstall refresh, role grant/refuse/revoke, rotation, no crash |
+| GitHub Actions run [47385587127](https://github.com/Ruraam/B-Morph/actions/runs/47385587127) | Success on `182df3f` |
+| Debug APK | `app/build/outputs/apk/debug/app-debug.apk`, 33 MB, SHA-256 `92b651e9811862260997cfaf91c5b37e62ceb486fde0a8145f31d4584d169cc4` |
+
 ## Reproduction commands
 
 ```bash
@@ -239,10 +262,13 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
 - Remote: `origin` = `https://github.com/Ruraam/B-Morph.git`.
 - Phase 0 reference: `4a3c089` (`docs: close Phase 0 with CI and Android 12 results`).
 - Phase 1 commits: `83f6ae8`, `4a44724`, `cc32f52`, `ee8908d`, `db655ba`,
-  `9ae0142`, `61f24f1`, plus this final handoff update.
+  `9ae0142`, `61f24f1`, `3ef4666`, `182df3f`, plus this final handoff/docs
+  update.
 - PR: [#1](https://github.com/Ruraam/B-Morph/pull/1) (open, no merge).
-- Working tree: has final handoff/docs update to commit.
-- No push, force-push, or history rewrite performed for Phase 1.
+- Working tree: final handoff/docs update to commit; the package-visibility fix
+  is already pushed and CI-green on `182df3f`.
+- No push, force-push, or history rewrite was performed on `main`; the feature
+  branch was pushed normally.
 - `local.properties` is intentionally untracked.
 
 ## Problems encountered and fixes
@@ -265,16 +291,21 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
   `packages: platform-tools` and kept explicit platform/build-tools installs.
 - CI dependency verification missed 16 BOM/POM metadata files: regenerated the
   metadata with a fresh `GRADLE_USER_HOME`; no dependency version changed.
+- API 31+ package visibility limited B-Morph's catalog to 2 apps instead of 20.
+  Added the documented LAUNCHER `<queries>` intent and a connected regression
+  test; no `QUERY_ALL_PACKAGES` permission added.
+- API 37 manual orchestration hit emulator System UI ANRs and role/dump timing
+  races. Failed items were re-run manually and passed; only final re-runs are
+  counted.
 
 ## Blockers, risks, and technical debt
 
-- Phase 1 core batch is implemented, locally validated, CI-green on PR #1 head
-  `61f24f1`, and PR is open without merge. This final docs commit will trigger
-  PR CI again; check its result before relying on it. Phase 2+ remains
-  unauthorized.
+- Phase 1 closure validation is complete and CI-green on PR #1 head `182df3f`;
+  the PR is open without merge. Phase 2+ remains unauthorized.
 - `AndroidLauncherAppsSource` uses public `LauncherApps`/profile broadcasts;
   real device/profile behavior (work profile, private space, suspended apps)
-  still needs broader validation.
+  is deferred to the phases that own those features.
+- Physical Samsung Galaxy S24+ validation is pending on the provided debug APK.
 - Icon cache is memory-only and bounded; no disk cache and no icon-pack support
   (icon packs remain Phase 3).
 - Instrumented test coverage is minimal/smoke-level for role/catalog/launch; it
