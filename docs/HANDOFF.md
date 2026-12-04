@@ -262,11 +262,11 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
 - Remote: `origin` = `https://github.com/Ruraam/B-Morph.git`.
 - Phase 0 reference: `4a3c089` (`docs: close Phase 0 with CI and Android 12 results`).
 - Phase 1 commits: `83f6ae8`, `4a44724`, `cc32f52`, `ee8908d`, `db655ba`,
-  `9ae0142`, `61f24f1`, `3ef4666`, `182df3f`, plus this final handoff/docs
-  update.
+  `9ae0142`, `61f24f1`, `3ef4666`, `182df3f` (package-visibility fix),
+  `3f8de5f` (closure docs), plus this final handoff cleanup.
 - PR: [#1](https://github.com/Ruraam/B-Morph/pull/1) (open, no merge).
-- Working tree: final handoff/docs update to commit; the package-visibility fix
-  is already pushed and CI-green on `182df3f`.
+- Working tree: clean after the final handoff cleanup. The package-visibility
+  fix `182df3f` and closure docs `3f8de5f` are pushed and CI-green.
 - No push, force-push, or history rewrite was performed on `main`; the feature
   branch was pushed normally.
 - `local.properties` is intentionally untracked.
@@ -300,8 +300,9 @@ Exact SDK packages and troubleshooting are in [`BUILD.md`](BUILD.md).
 
 ## Blockers, risks, and technical debt
 
-- Phase 1 closure validation is complete and CI-green on PR #1 head `182df3f`;
-  the PR is open without merge. Phase 2+ remains unauthorized.
+- Phase 1 closure validation is complete; the code fix `182df3f` and closure
+  docs `3f8de5f` are CI-green, and the PR is open without merge. Phase 2+
+  remains unauthorized.
 - `AndroidLauncherAppsSource` uses public `LauncherApps`/profile broadcasts;
   real device/profile behavior (work profile, private space, suspended apps)
   is deferred to the phases that own those features.
